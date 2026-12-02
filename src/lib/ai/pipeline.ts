@@ -1,9 +1,8 @@
 import { prisma } from "@/lib/db";
 import { flagQuotes } from "./quotes";
-import { generateSocialPosts } from "./social-posts";
+import { writeMissingPosts } from "./write-posts";
 import { errorMessage } from "@/lib/error-message";
 import { SOCIAL_POST_SCORE_THRESHOLD } from "./scoring";
-import { checkPostQuotes, turnsFrom } from "./verify";
 import { recordUsage } from "@/lib/usage/record";
 import { alertAssetProblem } from "@/lib/alerts";
 
@@ -22,7 +21,7 @@ export async function processAiPipeline(assetId: string) {
     const { quotes: flagged, usage: quotesUsage } = await flagQuotes(asset.transcript.text, asset.transcript.segments);
     await recordUsage(assetId, { kind: "quotes", usage: quotesUsage });
 
-    const savedQuotes = await Promise.all(
+    await Promise.all(
       flagged.map((q) =>
         prisma.flaggedQuote.create({
           data: {
@@ -38,28 +37,17 @@ export async function processAiPipeline(assetId: string) {
       ),
     );
 
-    // Every flagged quote is saved above regardless of score, so reporters can
-    // still see the full list — only the strongest quotes get posts drafted.
-    const postWorthyQuotes = savedQuotes.filter((q) => q.engagementScore >= SOCIAL_POST_SCORE_THRESHOLD);
-
-    const { posts, usage: postsUsage } = await generateSocialPosts(
-      asset.transcript.text,
-      postWorthyQuotes.map((q) => ({ id: q.id, text: q.text, reason: q.reason })),
-    );
-
-    if (postsUsage) await recordUsage(assetId, { kind: "posts", usage: postsUsage });
-
-    // Any wording a draft puts in quotation marks is checked against the transcript too.
-    const turns = turnsFrom(asset.transcript.segments, asset.transcript.text);
-    await prisma.generatedSocialPost.createMany({
-      data: posts.map((p) => ({
+    // Every flagged quote is saved above regardless of score, so reporters can still see the full list — only the
+    // strongest quotes (70+) get posts drafted. A quote the AI leaves out is asked for again; if it still has no
+    // drafts, the recording finishes anyway (the page shows a note and a "Write posts" button) and an alert goes out.
+    const { stillMissing } = await writeMissingPosts(assetId);
+    if (stillMissing > 0) {
+      await alertAssetProblem(
         assetId,
-        quoteId: p.quoteId,
-        platform: p.platform,
-        copy: p.copy,
-        quoteCheck: checkPostQuotes(p.copy, turns),
-      })),
-    });
+        "Post drafts are missing for some best moments",
+        `${stillMissing} best moment(s) scoring ${SOCIAL_POST_SCORE_THRESHOLD}+ still have no post drafts after retrying.`,
+      );
+    }
 
     await prisma.asset.update({ where: { id: assetId }, data: { status: "READY" } });
   } catch (err) {

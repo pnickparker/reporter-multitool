@@ -7,6 +7,8 @@ import { AssetStatusPoller } from "@/components/asset-status-poller";
 import { TranscriptView } from "@/components/transcript-view";
 import { QuotesView } from "@/components/quotes-view";
 import { SocialPostsView } from "@/components/social-posts-view";
+import { WritePostsButton } from "@/components/write-posts-button";
+import { quotesNeedingPosts } from "@/lib/ai/post-coverage";
 import { ProjectDetailsForm } from "@/components/project-details-form";
 import { TagBadges } from "@/components/tag-badges";
 import { ShareFileButton } from "@/components/share-file-button";
@@ -246,6 +248,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   />
                 )}
                 <QuotesView quotes={asset.flaggedQuotes} />
+                {(asset.status === "READY" || asset.status === "ERROR") && asset.transcript && (() => {
+                  const missing = quotesNeedingPosts(asset.flaggedQuotes, asset.socialPosts).length;
+                  return missing > 0 ? <WritePostsButton assetId={asset.id} missing={missing} /> : null;
+                })()}
                 <SocialPostsView posts={asset.socialPosts} />
               </MediaScope>
             </li>

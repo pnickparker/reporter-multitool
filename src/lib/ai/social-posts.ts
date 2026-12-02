@@ -2,8 +2,7 @@ import { z } from "zod";
 import { parseStructured } from "./run";
 import type { AiUsage } from "@/lib/usage/record";
 import { AP_STYLE_INSTRUCTION } from "./style";
-
-const PLATFORMS = ["Twitter/X", "Instagram", "Facebook"] as const;
+import { POST_PLATFORMS as PLATFORMS } from "./post-coverage";
 
 const PostsSchema = z.object({
   posts: z.array(
