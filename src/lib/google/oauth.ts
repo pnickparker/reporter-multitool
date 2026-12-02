@@ -1,4 +1,5 @@
 import { google } from "googleapis";
+import { redactGoogleError } from "./redact";
 
 export const DRIVE_SCOPES = [
   "https://www.googleapis.com/auth/drive.file",
@@ -13,11 +14,13 @@ function requireEnv(name: string): string {
 }
 
 export function createOAuthClient() {
-  return new google.auth.OAuth2(
-    requireEnv("GOOGLE_CLIENT_ID"),
-    requireEnv("GOOGLE_CLIENT_SECRET"),
-    requireEnv("GOOGLE_REDIRECT_URI"),
-  );
+  return new google.auth.OAuth2({
+    clientId: requireEnv("GOOGLE_CLIENT_ID"),
+    clientSecret: requireEnv("GOOGLE_CLIENT_SECRET"),
+    redirectUri: requireEnv("GOOGLE_REDIRECT_URI"),
+    // Every request this client makes (token refreshes and all Drive calls) hides keys in any error it throws.
+    transporterOptions: { errorRedactor: redactGoogleError },
+  });
 }
 
 export function getConsentUrl(): string {
