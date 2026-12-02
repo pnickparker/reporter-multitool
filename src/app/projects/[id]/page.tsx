@@ -257,7 +257,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     typicalMinutes={typicalSeconds === null ? null : Math.max(1, Math.ceil(typicalSeconds / 60))}
                   />
                 )}
-                <QuotesView quotes={asset.flaggedQuotes} />
+                <QuotesView quotes={asset.flaggedQuotes} segments={asset.transcript?.segments} />
                 {(asset.status === "READY" || asset.status === "ERROR") && asset.transcript && (() => {
                   const missing = quotesNeedingPosts(asset.flaggedQuotes, asset.socialPosts).length;
                   return missing > 0 ? <WritePostsButton assetId={asset.id} missing={missing} /> : null;
