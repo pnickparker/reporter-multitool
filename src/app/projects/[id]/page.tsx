@@ -15,7 +15,8 @@ import { ShareFileButton } from "@/components/share-file-button";
 import { ExportTextButton } from "@/components/export-text-button";
 import { DeleteProjectButton } from "@/components/delete-project-button";
 import { getTeamMember } from "@/lib/auth/team-member";
-import { canDeleteProject } from "@/lib/auth/team";
+import { canClaimProject, canDeleteProject, canViewProject } from "@/lib/auth/team";
+import { ClaimProjectButton } from "@/components/claim-project-button";
 import { EditableProjectTitle } from "@/components/editable-project-title";
 import { StatusDot, type DotState } from "@/components/status-dot";
 import { MediaPlayer, MediaScope } from "@/components/media-scope";
@@ -79,8 +80,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     },
   });
 
-  if (!project) notFound();
   const member = await getTeamMember();
+  // Team spaces: someone else's project isn't shown, even by its link.
+  if (!project || !canViewProject(member, project.createdBy)) notFound();
 
   return (
     <main className="mx-auto w-full max-w-2xl px-5 pb-32 pt-6">
@@ -105,6 +107,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               label="Export whole project"
               title={`${project.name} — full project`}
             />
+          )}
+          {canClaimProject(member, project.createdBy) && (
+            <ClaimProjectButton projectId={project.id} projectName={project.name} />
           )}
           {canDeleteProject(member, project.createdBy) && (
             <DeleteProjectButton projectId={project.id} projectName={project.name} redirectTo="/" />

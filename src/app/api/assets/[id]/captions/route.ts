@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { canViewAssetId } from "@/lib/auth/team-member";
 import { prisma } from "@/lib/db";
 import { buildSrt, type QuoteRange } from "@/lib/export/srt";
 import { asUtterances, speakerNamesOf } from "@/lib/transcript-format";
@@ -9,6 +10,8 @@ import { asUtterances, speakerNamesOf } from "@/lib/transcript-format";
  */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Team spaces: someone else's project stays out of reach, even by its link.
+  if (!(await canViewAssetId(id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const asset = await prisma.asset.findUnique({
     where: { id },

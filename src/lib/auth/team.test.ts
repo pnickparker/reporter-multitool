@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  canClaimProject,
   canDeleteProject,
+  canViewProject,
   groupProjects,
   matchExistingName,
   normalizeName,
@@ -54,4 +56,19 @@ test("home page groups: mine, everyone else's, unassigned (order kept within eac
   assert.deepEqual(g.mine.map((p) => p.id), ["3", "4"]);
   assert.deepEqual(g.others.map((p) => p.id), ["1"]);
   assert.deepEqual(g.unassigned.map((p) => p.id), ["2"]);
+});
+
+test("you can open only your own projects and Unassigned ones; Nick can open any", () => {
+  assert.equal(canViewProject("Fred", "Fred"), true);
+  assert.equal(canViewProject("Fred", "Cody"), false);
+  assert.equal(canViewProject("Fred", null), true);
+  assert.equal(canViewProject(null, "Fred"), false);
+  assert.equal(canViewProject(null, null), true);
+  assert.equal(canViewProject("nick", "Cody"), true);
+});
+
+test("only an Unassigned project can be moved, and only by someone who has picked a name", () => {
+  assert.equal(canClaimProject("Fred", null), true);
+  assert.equal(canClaimProject("Fred", "Cody"), false);
+  assert.equal(canClaimProject(null, null), false);
 });

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getTeamMember } from "@/lib/auth/team-member";
+import { canViewProject } from "@/lib/auth/team";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -10,7 +11,8 @@ export async function GET() {
     include: { _count: { select: { assets: true } } },
     orderBy: { createdAt: "desc" },
   });
-  return NextResponse.json(projects);
+  const member = await getTeamMember();
+  return NextResponse.json(projects.filter((p) => canViewProject(member, p.createdBy)));
 }
 
 export async function POST(req: NextRequest) {

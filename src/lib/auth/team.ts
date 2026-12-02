@@ -69,6 +69,20 @@ export function isAdmin(member: string | null): boolean {
   return sameName(member, ADMIN_NAME);
 }
 
+/**
+ * Who can open a project: its creator, and Nick. Unassigned projects (from before team spaces) are a shared
+ * space everyone can open, so each person can find theirs and move it into their own projects.
+ */
+export function canViewProject(member: string | null, createdBy: string | null): boolean {
+  if (!createdBy) return true;
+  return isAdmin(member) || sameName(member, createdBy);
+}
+
+/** Anyone can move an Unassigned project into their own; a project that already has a person stays put. */
+export function canClaimProject(member: string | null, createdBy: string | null): boolean {
+  return Boolean(member) && !createdBy;
+}
+
 /** You can delete your own projects; Nick can delete any, including Unassigned ones. */
 export function canDeleteProject(member: string | null, createdBy: string | null): boolean {
   if (!member) return false;

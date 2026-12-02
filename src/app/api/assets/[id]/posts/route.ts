@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { canViewAssetId } from "@/lib/auth/team-member";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { writeMissingPosts } from "@/lib/ai/write-posts";
@@ -12,6 +13,8 @@ export const maxDuration = 300;
  */
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Team spaces: someone else's project stays out of reach, even by its link.
+  if (!(await canViewAssetId(id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const user = await getCurrentUser();
 
   const asset = await prisma.asset.findUnique({ where: { id }, include: { project: true, transcript: true } });

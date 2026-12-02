@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { canViewProjectId } from "@/lib/auth/team-member";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getTeamMember } from "@/lib/auth/team-member";
@@ -11,6 +12,8 @@ import { canDeleteProject } from "@/lib/auth/team";
  */
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Team spaces: someone else's project stays out of reach, even by its link.
+  if (!(await canViewProjectId(id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const user = await getCurrentUser();
 
   const project = await prisma.project.findUnique({ where: { id } });
@@ -58,6 +61,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Team spaces: someone else's project stays out of reach, even by its link.
+  if (!(await canViewProjectId(id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const user = await getCurrentUser();
 
   const project = await prisma.project.findUnique({ where: { id } });

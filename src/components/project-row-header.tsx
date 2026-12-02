@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { StatusDot, type DotState } from "@/components/status-dot";
 import { DeleteProjectButton } from "@/components/delete-project-button";
+import { ClaimProjectButton } from "@/components/claim-project-button";
 
 /** A home page project row's name and actions — click the name to open the project, "Rename" to edit it in place, "Delete" to remove it. */
 export function ProjectRowHeader({
@@ -14,6 +15,7 @@ export function ProjectRowHeader({
   state,
   canDelete = true,
   startedBy,
+  claimable = false,
 }: {
   projectId: string;
   name: string;
@@ -23,6 +25,8 @@ export function ProjectRowHeader({
   canDelete?: boolean;
   /** Shown beside the asset count on other people's projects. */
   startedBy?: string;
+  /** An Unassigned project: offers "Move to my projects". */
+  claimable?: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -112,6 +116,7 @@ export function ProjectRowHeader({
           >
             Rename
           </button>
+          {claimable && <ClaimProjectButton projectId={projectId} projectName={name} />}
           {canDelete && <DeleteProjectButton projectId={projectId} projectName={name} />}
         </div>
       </div>

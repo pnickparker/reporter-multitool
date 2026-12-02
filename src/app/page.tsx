@@ -7,7 +7,7 @@ import { CaptureActions } from "@/components/capture-actions";
 import type { DotState } from "@/components/status-dot";
 import { isSavedNotProcessed, isStuckProcessing } from "@/lib/assets/processing-limits";
 import { getTeamMember } from "@/lib/auth/team-member";
-import { canDeleteProject, groupProjects } from "@/lib/auth/team";
+import { canClaimProject, canDeleteProject, canViewProject, groupProjects, isAdmin } from "@/lib/auth/team";
 
 const WORKING_STATUSES = ["TRANSCRIBING", "GENERATING"];
 
@@ -26,7 +26,7 @@ function projectDotState(assets: DotAsset[]): DotState {
 }
 
 /** The project with clips being processed right now, if any — recent only, so a long-stuck row doesn't show as "working" forever. */
-async function getProcessingBanner(ownerId: string) {
+async function getProcessingBanner(ownerId: string, member: string | null) {
   const since = new Date(Date.now() - 60 * 60 * 1000);
   const allWorking = await prisma.asset.findMany({
     where: {
@@ -38,11 +38,11 @@ async function getProcessingBanner(ownerId: string) {
       status: true,
       uploadedAt: true,
       processingStartedAt: true,
-      project: { select: { id: true, name: true } },
+      project: { select: { id: true, name: true, createdBy: true } },
     },
   });
-  // Items the server gave up on still carry a "working" status; they aren't working.
-  const working = allWorking.filter((a) => !isStuckProcessing(a));
+  // Items the server gave up on still carry a "working" status; they aren't working. Someone else's project isn't shown.
+  const working = allWorking.filter((a) => !isStuckProcessing(a) && canViewProject(member, a.project.createdBy));
   if (working.length === 0) return null;
   const first = working[0].project;
   const count = working.filter((a) => a.project.id === first.id).length;
@@ -52,9 +52,9 @@ async function getProcessingBanner(ownerId: string) {
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ tag?: string }>;
+  searchParams: Promise<{ tag?: string; all?: string }>;
 }) {
-  const { tag } = await searchParams;
+  const { tag, all } = await searchParams;
   const user = await prisma.user.findFirst({
     where: { driveConnection: { isNot: null } },
     orderBy: { createdAt: "asc" },
@@ -74,7 +74,10 @@ export default async function Home({
     );
   }
 
-  const [projects, banner, member] = await Promise.all([
+  const member = await getTeamMember();
+  // Nick's "See everyone's projects" view; everyone else only ever sees their own plus Unassigned.
+  const showEveryone = all === "1" && isAdmin(member);
+  const [projects, banner] = await Promise.all([
     prisma.project.findMany({
       where: { ownerId: user.id, ...(tag ? { tags: { has: tag } } : {}) },
       include: {
@@ -83,13 +86,12 @@ export default async function Home({
       },
       orderBy: { createdAt: "desc" },
     }),
-    getProcessingBanner(user.id),
-    getTeamMember(),
+    getProcessingBanner(user.id, member),
   ]);
   const groups = groupProjects(projects, member);
   const sections = [
     { key: "mine", title: "My projects", list: groups.mine, showStarter: false },
-    { key: "others", title: "Everyone else's", list: groups.others, showStarter: true },
+    { key: "others", title: "Everyone else's", list: showEveryone ? groups.others : [], showStarter: true },
     { key: "unassigned", title: "Unassigned", list: groups.unassigned, showStarter: false },
   ].filter((section) => section.list.length > 0);
 
@@ -143,6 +145,11 @@ export default async function Home({
       {sections.map((section) => (
         <section key={section.key} className="mt-7">
           <h2 className="font-display text-xl font-extrabold">{section.title}</h2>
+          {section.key === "unassigned" && (
+            <p className="mt-1 text-sm text-muted">
+              Projects from before everyone had their own. Everyone can see these: move yours to your projects.
+            </p>
+          )}
           <ul className="mt-3 flex flex-col gap-3">
             {section.list.map((project) => (
               <li key={project.id} className="rounded-3xl bg-surface px-4 pb-1 pt-1">
@@ -153,6 +160,7 @@ export default async function Home({
                   state={projectDotState(project.assets)}
                   canDelete={canDeleteProject(member, project.createdBy)}
                   startedBy={section.showStarter ? (project.createdBy ?? undefined) : undefined}
+                  claimable={canClaimProject(member, project.createdBy)}
                 />
                 {project.tags.length > 0 && (
                   <div className="pb-3 pl-[22px]">
@@ -164,6 +172,14 @@ export default async function Home({
           </ul>
         </section>
       ))}
+
+      {isAdmin(member) && (
+        <p className="mt-8 text-center text-sm">
+          <Link href={showEveryone ? "/" : "/?all=1"} className="text-violet-soft hover:underline">
+            {showEveryone ? "Back to my projects" : "See everyone's projects"}
+          </Link>
+        </p>
+      )}
 
       {projects.length === 0 && tag && <p className="mt-7 text-sm text-muted">No projects tagged &ldquo;{tag}&rdquo;.</p>}
       {projects.length === 0 && !tag && (

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { canViewAssetId } from "@/lib/auth/team-member";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -15,6 +16,8 @@ const MAX_NAME_LENGTH = 60;
  */
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Team spaces: someone else's project stays out of reach, even by its link.
+  if (!(await canViewAssetId(id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const user = await getCurrentUser();
 
   const asset = await prisma.asset.findUnique({ where: { id }, include: { project: true, transcript: true } });
