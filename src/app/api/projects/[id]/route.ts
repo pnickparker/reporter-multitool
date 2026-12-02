@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getTeamMember } from "@/lib/auth/team-member";
+import { canDeleteProject } from "@/lib/auth/team";
 
 /**
  * Pre-event/contextual project details (title/notes/date/venue) — all
@@ -61,6 +63,13 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const project = await prisma.project.findUnique({ where: { id } });
   if (!project || project.ownerId !== user.id) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
+  }
+  // Team spaces: only the person who started a project (or Nick) can delete it.
+  if (!canDeleteProject(await getTeamMember(), project.createdBy)) {
+    return NextResponse.json(
+      { error: project.createdBy ? `Only ${project.createdBy} or Nick can delete this project` : "Only Nick can delete this project" },
+      { status: 403 },
+    );
   }
 
   const assets = await prisma.asset.findMany({ where: { projectId: id }, select: { id: true } });

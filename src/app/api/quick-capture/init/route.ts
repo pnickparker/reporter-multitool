@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getTeamMember } from "@/lib/auth/team-member";
 import { initUpload, assetTypeForMime, AssetUploadError, defaultProjectName } from "@/lib/assets/create-asset";
 
 /** The "no project needed" quick-capture entry point for files — recordings, photos, PDFs — that go straight to Drive instead of through this server (which caps request bodies at a few MB). */
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
   }
 
   const project = await prisma.project.create({
-    data: { name: defaultProjectName(), tags: [], ownerId: user.id },
+    data: { name: defaultProjectName(), tags: [], ownerId: user.id, createdBy: await getTeamMember() },
   });
 
   try {

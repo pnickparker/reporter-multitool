@@ -14,6 +14,8 @@ import { TagBadges } from "@/components/tag-badges";
 import { ShareFileButton } from "@/components/share-file-button";
 import { ExportTextButton } from "@/components/export-text-button";
 import { DeleteProjectButton } from "@/components/delete-project-button";
+import { getTeamMember } from "@/lib/auth/team-member";
+import { canDeleteProject } from "@/lib/auth/team";
 import { EditableProjectTitle } from "@/components/editable-project-title";
 import { StatusDot, type DotState } from "@/components/status-dot";
 import { MediaPlayer, MediaScope } from "@/components/media-scope";
@@ -78,6 +80,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   });
 
   if (!project) notFound();
+  const member = await getTeamMember();
 
   return (
     <main className="mx-auto w-full max-w-2xl px-5 pb-32 pt-6">
@@ -103,7 +106,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               title={`${project.name} — full project`}
             />
           )}
-          <DeleteProjectButton projectId={project.id} projectName={project.name} redirectTo="/" />
+          {canDeleteProject(member, project.createdBy) && (
+            <DeleteProjectButton projectId={project.id} projectName={project.name} redirectTo="/" />
+          )}
         </div>
       </div>
 

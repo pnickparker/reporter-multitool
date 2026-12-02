@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getTeamMember } from "@/lib/auth/team-member";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
   }
 
   const project = await prisma.project.create({
-    data: { name, tags: [], ownerId: user.id },
+    data: { name, tags: [], ownerId: user.id, createdBy: await getTeamMember() },
   });
 
   return NextResponse.json(project, { status: 201 });

@@ -35,6 +35,8 @@ model Project {
   venue     String?
   tags      String[]
   createdAt DateTime  @default(now())
+  /// Team spaces: the name of the person who started the project ("Fred"), chosen on the phone after the passphrase. Null on projects from before Dec. 2026 ("Unassigned"). Soft separation, not security; becomes the real owner when accounts are built.
+  createdBy String?
   ownerId   String
   owner     User      @relation(fields: [ownerId], references: [id])
   assets    Asset[]

@@ -12,11 +12,17 @@ export function ProjectRowHeader({
   name,
   assetCount,
   state,
+  canDelete = true,
+  startedBy,
 }: {
   projectId: string;
   name: string;
   assetCount: number;
   state: DotState;
+  /** Team spaces: false hides Delete on someone else's project. */
+  canDelete?: boolean;
+  /** Shown beside the asset count on other people's projects. */
+  startedBy?: string;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -96,6 +102,7 @@ export function ProjectRowHeader({
       <div className="flex items-center justify-between pl-[22px]">
         <span className="text-xs text-muted">
           {assetCount} {assetCount === 1 ? "asset" : "assets"}
+          {startedBy && <> · {startedBy}</>}
         </span>
         <div className="flex items-center">
           <button
@@ -105,7 +112,7 @@ export function ProjectRowHeader({
           >
             Rename
           </button>
-          <DeleteProjectButton projectId={projectId} projectName={name} />
+          {canDelete && <DeleteProjectButton projectId={projectId} projectName={name} />}
         </div>
       </div>
     </div>

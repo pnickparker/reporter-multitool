@@ -6,6 +6,8 @@ import { ProjectRowHeader } from "@/components/project-row-header";
 import { CaptureActions } from "@/components/capture-actions";
 import type { DotState } from "@/components/status-dot";
 import { isSavedNotProcessed, isStuckProcessing } from "@/lib/assets/processing-limits";
+import { getTeamMember } from "@/lib/auth/team-member";
+import { canDeleteProject, groupProjects } from "@/lib/auth/team";
 
 const WORKING_STATUSES = ["TRANSCRIBING", "GENERATING"];
 
@@ -72,7 +74,7 @@ export default async function Home({
     );
   }
 
-  const [projects, banner] = await Promise.all([
+  const [projects, banner, member] = await Promise.all([
     prisma.project.findMany({
       where: { ownerId: user.id, ...(tag ? { tags: { has: tag } } : {}) },
       include: {
@@ -82,7 +84,14 @@ export default async function Home({
       orderBy: { createdAt: "desc" },
     }),
     getProcessingBanner(user.id),
+    getTeamMember(),
   ]);
+  const groups = groupProjects(projects, member);
+  const sections = [
+    { key: "mine", title: "My projects", list: groups.mine, showStarter: false },
+    { key: "others", title: "Everyone else's", list: groups.others, showStarter: true },
+    { key: "unassigned", title: "Unassigned", list: groups.unassigned, showStarter: false },
+  ].filter((section) => section.list.length > 0);
 
   return (
     <main className="mx-auto w-full max-w-2xl px-5 pb-32 pt-8">
@@ -90,13 +99,14 @@ export default async function Home({
         <h1 className="font-display text-xl font-extrabold tracking-tight">
           Mobile News Bureau<span className="text-mint">.</span>
         </h1>
-        <span
-          title={`Signed in as ${user.email}`}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-base font-bold text-violet-soft"
+        <Link
+          href="/who"
+          title={member ? `You're ${member} — not you? Tap to switch` : "Choose who you are"}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-base font-bold text-violet-soft hover:brightness-110"
         >
-          <span aria-hidden="true">{user.email.charAt(0).toUpperCase()}</span>
-          <span className="sr-only">Signed in as {user.email}</span>
-        </span>
+          <span aria-hidden="true">{(member ?? "?").charAt(0).toUpperCase()}</span>
+          <span className="sr-only">{member ? `You're ${member}. Not you? Switch` : "Choose who you are"}</span>
+        </Link>
       </header>
 
       <h2 className="mt-6 font-display text-3xl font-extrabold leading-tight tracking-tight">
@@ -121,12 +131,8 @@ export default async function Home({
         <CreateProjectForm />
       </div>
 
-      <div className="mt-7 flex items-center justify-between">
-        <h2 className="font-display text-xl font-extrabold">Projects</h2>
-      </div>
-
       {tag && (
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-7 text-sm text-muted">
           Showing beat: <span className="font-semibold text-ink">{tag}</span> —{" "}
           <Link href="/" className="text-violet-soft hover:underline">
             clear filter
@@ -134,29 +140,35 @@ export default async function Home({
         </p>
       )}
 
-      <ul className="mt-3 flex flex-col gap-3">
-        {projects.map((project) => (
-          <li key={project.id} className="rounded-3xl bg-surface px-4 pb-1 pt-1">
-            <ProjectRowHeader
-              projectId={project.id}
-              name={project.name}
-              assetCount={project._count.assets}
-              state={projectDotState(project.assets)}
-            />
-            {project.tags.length > 0 && (
-              <div className="pb-3 pl-[22px]">
-                <TagBadges tags={project.tags} />
-              </div>
-            )}
-          </li>
-        ))}
-        {projects.length === 0 && tag && (
-          <p className="text-sm text-muted">No projects tagged &ldquo;{tag}&rdquo;.</p>
-        )}
-        {projects.length === 0 && !tag && (
-          <p className="text-sm text-muted">No projects yet — start a capture above, or create one.</p>
-        )}
-      </ul>
+      {sections.map((section) => (
+        <section key={section.key} className="mt-7">
+          <h2 className="font-display text-xl font-extrabold">{section.title}</h2>
+          <ul className="mt-3 flex flex-col gap-3">
+            {section.list.map((project) => (
+              <li key={project.id} className="rounded-3xl bg-surface px-4 pb-1 pt-1">
+                <ProjectRowHeader
+                  projectId={project.id}
+                  name={project.name}
+                  assetCount={project._count.assets}
+                  state={projectDotState(project.assets)}
+                  canDelete={canDeleteProject(member, project.createdBy)}
+                  startedBy={section.showStarter ? (project.createdBy ?? undefined) : undefined}
+                />
+                {project.tags.length > 0 && (
+                  <div className="pb-3 pl-[22px]">
+                    <TagBadges tags={project.tags} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {projects.length === 0 && tag && <p className="mt-7 text-sm text-muted">No projects tagged &ldquo;{tag}&rdquo;.</p>}
+      {projects.length === 0 && !tag && (
+        <p className="mt-7 text-sm text-muted">No projects yet — start a capture above, or create one.</p>
+      )}
     </main>
   );
 }

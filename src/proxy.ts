@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SITE_AUTH_COOKIE, isValidSiteAuthCookie } from "@/lib/site-auth";
+import { TEAM_MEMBER_COOKIE, readMember, teamSecret } from "@/lib/auth/team";
 
 /**
  * Gates the whole app behind one shared passphrase (see /login) so a public
@@ -10,7 +11,18 @@ import { SITE_AUTH_COOKIE, isValidSiteAuthCookie } from "@/lib/site-auth";
  */
 export function proxy(request: NextRequest) {
   const cookie = request.cookies.get(SITE_AUTH_COOKIE)?.value;
-  if (isValidSiteAuthCookie(cookie)) return NextResponse.next();
+  if (isValidSiteAuthCookie(cookie)) {
+    // Team spaces: once past the passphrase, a page asks "Who are you?" until this phone has a name.
+    // API calls pass either way (an upload already under way must never be interrupted).
+    const { pathname } = request.nextUrl;
+    const needsName = !pathname.startsWith("/api/") && pathname !== "/who";
+    if (needsName && !readMember(request.cookies.get(TEAM_MEMBER_COOKIE)?.value, teamSecret())) {
+      const whoUrl = new URL("/who", request.url);
+      whoUrl.searchParams.set("next", pathname + request.nextUrl.search);
+      return NextResponse.redirect(whoUrl);
+    }
+    return NextResponse.next();
+  }
 
   const loginUrl = new URL("/login", request.url);
   loginUrl.searchParams.set("next", request.nextUrl.pathname);

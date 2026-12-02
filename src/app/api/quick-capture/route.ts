@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getTeamMember } from "@/lib/auth/team-member";
 import { createAssetFromFormData, AssetUploadError, defaultProjectName } from "@/lib/assets/create-asset";
 
 /** This route's createAssetFromFormData can still trigger transcription via after() for AUDIO/VIDEO — see the same note in /api/assets/[id]/finalize/route.ts. */
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
   const formData = await req.formData();
 
   const project = await prisma.project.create({
-    data: { name: defaultProjectName(), tags: [], ownerId: user.id },
+    data: { name: defaultProjectName(), tags: [], ownerId: user.id, createdBy: await getTeamMember() },
   });
 
   try {
