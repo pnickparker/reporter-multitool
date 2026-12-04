@@ -30,8 +30,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (body?.speakers === "auto") speakers = "auto";
   else if (body?.speakers !== undefined && body?.speakers !== null) {
     const n = Number(body.speakers);
-    if (!Number.isInteger(n) || n < 2 || n > 10) {
-      return NextResponse.json({ error: "speakers must be a whole number from 2 to 10, or \"auto\"" }, { status: 400 });
+    // 1 is allowed: a monologue (a dictated note, a speech) that the labeler split into several "speakers".
+    if (!Number.isInteger(n) || n < 1 || n > 10) {
+      return NextResponse.json({ error: "speakers must be a whole number from 1 to 10, or \"auto\"" }, { status: 400 });
     }
     speakers = n;
   }

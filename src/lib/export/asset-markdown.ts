@@ -6,7 +6,7 @@ import type {
   Transcript,
   Project,
 } from "@prisma/client";
-import { asUtterances, speakerLabel, speakerNamesOf } from "@/lib/transcript-format";
+import { asUtterances, paragraphsOf, speakerLabel, speakerNamesOf } from "@/lib/transcript-format";
 
 export type AssetForExport = Asset & {
   project: Project;
@@ -36,7 +36,11 @@ function transcriptSection(heading: string, transcript: Transcript | null, speak
   const utterances = asUtterances(transcript.segments);
   const names = speakerNamesOf(speakerNames);
   if (utterances.length > 0) {
-    for (const u of utterances) lines.push(`**${speakerLabel(u.speaker, names)}:** ${u.text}`, "");
+    for (const u of utterances) {
+      const [first, ...rest] = paragraphsOf(u);
+      lines.push(`**${speakerLabel(u.speaker, names)}:** ${first}`, "");
+      for (const p of rest) lines.push(p, "");
+    }
   } else {
     lines.push(transcript.text, "");
   }

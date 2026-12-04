@@ -249,12 +249,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     collapsible={asset.type === "AUDIO" || asset.type === "VIDEO"}
                     assetId={asset.type === "AUDIO" || asset.type === "VIDEO" ? asset.id : undefined}
                     speakerNames={asset.speakerNames}
-                  />
-                )}
-                {canTranscribe && asset.status === "READY" && asset.transcript && asset.transcript.text.trim().length > 0 && (
-                  <RerunTranscript
-                    assetId={asset.id}
-                    typicalMinutes={typicalSeconds === null ? null : Math.max(1, Math.ceil(typicalSeconds / 60))}
+                    rerun={
+                      canTranscribe && asset.status === "READY" && asset.transcript.text.trim().length > 0 ? (
+                        <RerunTranscript
+                          assetId={asset.id}
+                          typicalMinutes={typicalSeconds === null ? null : Math.max(1, Math.ceil(typicalSeconds / 60))}
+                        />
+                      ) : undefined
+                    }
                   />
                 )}
                 <QuotesView quotes={asset.flaggedQuotes} segments={asset.transcript?.segments} />

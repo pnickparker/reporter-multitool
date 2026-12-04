@@ -4,6 +4,14 @@ Decided in conversation on 2026-09-15, building on `REPORTER_MULTITOOL_BRIEF.md`
 
 **See also: "Reporter Multi-Tool: Product Plan"** — a fuller vision/workflow doc Nick built on claude.ai (not in this repo by design; saved as PDF to `~/Library/Mobile Documents/com~apple~CloudDocs/01_Multitool/`). It's the source of truth for the *why* behind v1 scope and the locked build order below; this file stays the technical build log.
 
+## Update 2026-12-03 (night): "1 person" re-run, Re-run in the speaker box, paragraphs — branch `one-speaker-rerun`, NOT merged
+
+From the Dec. 9 review list (idea: "1 speaker should be a choice; move the re-run link up into the box with the speaker labels").
+1. **"1 person"** is now a choice in "How many people are talking?" (the reprocess route accepts 1–10). *Verified* against AssemblyAI with their public sample clip: `speakers_expected: 1` completes and labels everything Speaker A (remote copy deleted).
+2. **Re-run… moved into the "Who's talking?" box**, under the speaker chips (it's inside the transcript, so it shows after Show full transcript). With no speaker turns it stands on its own.
+3. **Paragraphs for long turns.** A 1-speaker run comes back as ONE utterance, a wall of text. `paragraphsOf()` in `src/lib/transcript-format.ts` breaks any long turn at sentence ends (a pause ≥1.2 s after 40+ words, or the first sentence end after 90 words; 250-word cap; no scrap under 20 words at the end). Used on screen, in Copy transcript and in Export text. Captions (.srt) and Show more were already word-based and are unchanged. Tests in `transcript-format.test.ts` (32 pass).
+*Not yet seen on screen:* local sign-in on the MacBook Pro failed (its `.env` SITE_PASSPHRASE doesn't match what Nick types; the old value was overwritten while trying to fix it — local only). Check on the phone at the branch address, then merge.
+
 ## Update 2026-10-14 (night): "privacy, cost log, alerts" branch — built while Nick was away, NOT pushed, NOT live
 
 Branch **`privacy-cost-alerts`** (from `main` at `f1689f9`). Three builds, all tested against the real services. **Not pushed or deployed. Nick tests on his phone via the branch address before merging.** The schema changes are add-only (two new tables, `UsageRecord` and `AlertLog`), so the live site is unaffected even though the database is shared.

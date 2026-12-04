@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
  * that can miss either way (two voices merged into one, one split in two), and
  * the reporter, who knows who was in the room, can correct it. The earlier results are
  * kept until the new transcript is ready, and restored if the re-run can't finish.
+ * It sits in the "Who's talking?" box, under the speaker names it would change.
  */
 export function RerunTranscript({ assetId, typicalMinutes }: { assetId: string; typicalMinutes: number | null }) {
   const router = useRouter();
@@ -49,14 +50,14 @@ export function RerunTranscript({ assetId, typicalMinutes }: { assetId: string; 
   }
 
   return (
-    <div className="mt-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
+    <div className="mt-2 rounded-2xl bg-surface px-4 py-3 text-sm">
       <label className="flex flex-col gap-1.5 font-medium text-muted">
         How many people are talking?
         <select value={choice} onChange={(e) => setChoice(e.target.value)} className="field">
           <option value="auto">Let it work it out</option>
-          {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
             <option key={n} value={n}>
-              {n} people
+              {n === 1 ? "1 person" : `${n} people`}
             </option>
           ))}
         </select>
