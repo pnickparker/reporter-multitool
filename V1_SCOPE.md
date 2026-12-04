@@ -4,13 +4,17 @@ Decided in conversation on 2026-09-15, building on `REPORTER_MULTITOOL_BRIEF.md`
 
 **See also: "Reporter Multi-Tool: Product Plan"** — a fuller vision/workflow doc Nick built on claude.ai (not in this repo by design; saved as PDF to `~/Library/Mobile Documents/com~apple~CloudDocs/01_Multitool/`). It's the source of truth for the *why* behind v1 scope and the locked build order below; this file stays the technical build log.
 
-## Update 2026-12-03 (night): "1 person" re-run, Re-run in the speaker box, paragraphs — branch `one-speaker-rerun`, NOT merged
+## Update 2026-12-03 (late night): drag and drop on computers — branch `desktop-drag-drop`, NOT merged
+
+From the Dec. 9 review list ("add drag and drop for desktop use"). In `capture-actions.tsx`, so it works on Home, a project page and Quick capture: drag a file over the page and a "Drop to upload" overlay appears ("It starts a new project" / "It's added to this project"); the drop goes through the same `startFile` path as Upload (local backup copy, resumable upload). **One file at a time** (multiple uploads is still Nick's open decision); unsupported types are refused before anything is saved (same rule as the server's `assetTypeForMime`); a drop during an upload asks to wait. Only drags that carry files are caught, and a file dropped anywhere no longer makes the browser leave the app to open it. A hint line shows only on mouse/trackpad devices. *Checked:* type check, lint, 32 tests. *Not yet tried in a browser* (needs a computer signed in to the branch preview).
+
+## Update 2026-12-03 (night): "1 person" re-run, Re-run in the speaker box, paragraphs — merged to main and pushed (3f68c8d)
 
 From the Dec. 9 review list (idea: "1 speaker should be a choice; move the re-run link up into the box with the speaker labels").
 1. **"1 person"** is now a choice in "How many people are talking?" (the reprocess route accepts 1–10). *Verified* against AssemblyAI with their public sample clip: `speakers_expected: 1` completes and labels everything Speaker A (remote copy deleted).
 2. **Re-run… moved into the "Who's talking?" box**, under the speaker chips (it's inside the transcript, so it shows after Show full transcript). With no speaker turns it stands on its own.
 3. **Paragraphs for long turns.** A 1-speaker run comes back as ONE utterance, a wall of text. `paragraphsOf()` in `src/lib/transcript-format.ts` breaks any long turn at sentence ends (a pause ≥1.2 s after 40+ words, or the first sentence end after 90 words; 250-word cap; no scrap under 20 words at the end). Used on screen, in Copy transcript and in Export text. Captions (.srt) and Show more were already word-based and are unchanged. Tests in `transcript-format.test.ts` (32 pass).
-*Not yet seen on screen:* local sign-in on the MacBook Pro failed (its `.env` SITE_PASSPHRASE doesn't match what Nick types; the old value was overwritten while trying to fix it — local only). Check on the phone at the branch address, then merge.
+*Not yet seen on screen:* local sign-in on the MacBook Pro failed (its `.env` SITE_PASSPHRASE doesn't match what Nick types; the old value was overwritten while trying to fix it — local only). Nick checked the branch preview on his phone; merged and pushed to main the same night.
 
 ## Update 2026-10-14 (night): "privacy, cost log, alerts" branch — built while Nick was away, NOT pushed, NOT live
 

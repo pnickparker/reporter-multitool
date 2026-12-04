@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { resolveMimeType, saveNote, uploadFile, type UploadSession } from "@/lib/client/upload";
 import { listPending, removePending, savePending, saveSession } from "@/lib/client/pending-store";
@@ -50,6 +50,25 @@ function CameraIcon({ size = 20 }: { size?: number }) {
       <circle cx="12" cy="13" r="3.5" />
     </svg>
   );
+}
+
+/** Same rule as the server's assetTypeForMime: audio, video, photos and PDFs. Checked before a dropped file is kept or sent. */
+function isSupportedFile(file: File): boolean {
+  const mime = resolveMimeType(file);
+  return /^(audio|video|image)\//.test(mime) || mime === "application/pdf";
+}
+
+/** True when a drag carries files from the computer (not text or a link dragged within the page). */
+function carriesFiles(e: DragEvent): boolean {
+  return Array.from(e.dataTransfer?.types ?? []).includes("Files");
+}
+
+const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+const hasFinePointer = () => window.matchMedia(FINE_POINTER).matches;
+function subscribeToPointer(onChange: () => void) {
+  const query = window.matchMedia(FINE_POINTER);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 }
 
 function formatSize(bytes: number): string {
@@ -105,6 +124,11 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
   const sessionsRef = useRef(new Map<string, UploadSession>());
   // Holds the screen on while the camera is open, so the phone's auto-lock can't stop a recording mid-clip.
   const cameraAwakeRef = useRef<{ release: () => void; timer: ReturnType<typeof setTimeout> } | null>(null);
+  // Drag and drop (computers): a file dragged over the page shows the "Drop to upload" overlay.
+  const [dragging, setDragging] = useState(false);
+  // Only computers with a mouse or trackpad get the "drop a file" hint (never in the server's HTML).
+  const canDragDrop = useSyncExternalStore(subscribeToPointer, hasFinePointer, () => false);
+  const dropRef = useRef<(files: FileList) => void>(() => {});
 
   function releaseCameraAwake() {
     const held = cameraAwakeRef.current;
@@ -228,6 +252,67 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
     else releaseCameraAwake();
   }
 
+  /** A file dropped anywhere on the page goes the same way as one picked with Upload. */
+  function onDropFiles(files: FileList) {
+    if (busy) {
+      setError("Wait for the current upload to finish, then drop the next file.");
+      return;
+    }
+    if (files.length > 1) {
+      setError("Drop one file at a time for now.");
+      return;
+    }
+    const file = files[0];
+    if (!file) return;
+    if (!isSupportedFile(file)) {
+      setError(`“${file.name}” can't be added. Video, audio, photos and PDFs work.`);
+      return;
+    }
+    void startFile(file);
+  }
+  // The window listeners below are set up once; this keeps them calling the latest version (current `busy`, etc.).
+  useEffect(() => {
+    dropRef.current = onDropFiles;
+  });
+
+  useEffect(() => {
+    // Entering and leaving child elements fires many enter/leave pairs; a count keeps the overlay steady.
+    let depth = 0;
+    const onEnter = (e: DragEvent) => {
+      if (!carriesFiles(e)) return;
+      e.preventDefault();
+      depth += 1;
+      setDragging(true);
+    };
+    const onOver = (e: DragEvent) => {
+      if (!carriesFiles(e)) return;
+      e.preventDefault(); // without this the browser won't allow a drop
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!carriesFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!carriesFiles(e)) return;
+      e.preventDefault(); // stops the browser from leaving the app to open the file itself
+      depth = 0;
+      setDragging(false);
+      if (e.dataTransfer?.files) dropRef.current(e.dataTransfer.files);
+    };
+    window.addEventListener("dragenter", onEnter);
+    window.addEventListener("dragover", onOver);
+    window.addEventListener("dragleave", onLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onEnter);
+      window.removeEventListener("dragover", onOver);
+      window.removeEventListener("dragleave", onLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, []);
+
   async function onSaveNote() {
     if (noteText.trim().length === 0) {
       setError("Type or paste a note first");
@@ -259,8 +344,24 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
 
   const hero = layout === "hero";
 
+  const startsNewProject = goToProject || endpoint === "/api/quick-capture";
+
   const inputs = (
     <>
+      {dragging && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6">
+          <div className="rounded-3xl border-2 border-dashed border-mint bg-surface px-10 py-8 text-center text-ink">
+            <p className="font-display text-2xl font-extrabold">Drop to upload</p>
+            <p className="mt-1 text-sm text-muted">
+              {busy
+                ? "Wait for the current upload to finish first."
+                : startsNewProject
+                  ? "It starts a new project."
+                  : "It's added to this project."}
+            </p>
+          </div>
+        </div>
+      )}
       <input
         ref={cameraRef}
         type="file"
@@ -433,6 +534,7 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
           <p className="mt-2.5 text-xs leading-4 text-violet-100">
             Camera clips can stop at about 10 minutes. For longer recordings, use your device&apos;s native camera or
             recorder, then tap Upload.
+            {canDragDrop && <> On a computer, you can also drop a file anywhere on this page.</>}
           </p>
         )}
         {notePanel}
@@ -465,6 +567,7 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
       <p className="mt-2 text-xs text-muted">
         Upload takes a recording, photo, or PDF already on your phone. Camera clips can stop at about 10 minutes. For
         longer recordings, use your device&apos;s native camera or recorder, then upload it here.
+        {canDragDrop && <> On a computer, you can also drop a file anywhere on this page.</>}
       </p>
       {progressPanel}
       {waitingList}
