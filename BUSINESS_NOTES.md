@@ -79,6 +79,7 @@ Initial web search only. Most sources are brokers selling policies, so treat pri
 - [ ] **Recording consent.** Terms should make consent the user's responsibility. Missouri only needs one party's consent, but some states need everyone's.
 - [ ] **Misquote protection.** Flagged quotes and generated social posts must match the transcript word for word. Keep a human approving before anything is published.
 - [ ] Vercel Pro (already chosen) covers business use. Hobby does not.
+- [ ] **Email Nick when a recording is stuck in processing.** (Nick, Dec. 3, 2026: not needed for testers, do it before paying users.) Already built: processing stops itself before the server's time limit, marks the recording "Saved, not transcribed" and emails; the project page shows a stuck recording (over 12 minutes) with Try again; unfinished uploads are flagged. The gap: a hard server crash leaves a recording on "processing" with no email, found only when someone opens the project. Never happened as of Dec. 3 (219 recordings, none stuck, none timed out). The fix: when the app is opened, look for recordings stuck over 12 minutes and email once per recording (about an hour, no database change).
 
 ## Market position
 
