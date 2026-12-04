@@ -4,6 +4,10 @@ Decided in conversation on 2026-09-15, building on `REPORTER_MULTITOOL_BRIEF.md`
 
 **See also: "Reporter Multi-Tool: Product Plan"** — a fuller vision/workflow doc Nick built on claude.ai (not in this repo by design; saved as PDF to `~/Library/Mobile Documents/com~apple~CloudDocs/01_Multitool/`). It's the source of truth for the *why* behind v1 scope and the locked build order below; this file stays the technical build log.
 
+## Update 2026-12-03 (late night): full file sizes — branch `bigger-file-sizes`; database column ADDED (live)
+
+The old `Asset.fileSizeBytes` is a 32-bit Int, so files over ~2.1 GB saved with a null size (the "usually takes about…" estimate and alert emails lost the size; the processing-limit check reads Drive directly and was never affected). With Nick's OK, **added `Asset.fileSizeBytesFull` (DOUBLE PRECISION, nullable) to the shared database on Dec. 3** via `prisma db push` — dry run first showed the single `ADD COLUMN` and nothing else; afterwards the schema diff was empty and the live site still answered normally. Add-only: the live code ignores it. A Float, not BigInt, on purpose: a JS bigint would crash the JSON replies that send whole asset rows to the browser (finalize, quick capture, project assets); a double is exact for whole numbers up to ~9 PB. Code writes both columns (`storableFileSizes` in `create-asset.ts`) and reads `assetFileSize()` (full first, old as fallback) in the project page estimate and the alert email. Older rows aren't backfilled. *Checked:* type check, lint, 32 tests. Only an upload over 2.1 GB would show the difference.
+
 ## Update 2026-12-03 (night): "1 person" re-run, Re-run in the speaker box, paragraphs — branch `one-speaker-rerun`, NOT merged
 
 From the Dec. 9 review list (idea: "1 speaker should be a choice; move the re-run link up into the box with the speaker labels").

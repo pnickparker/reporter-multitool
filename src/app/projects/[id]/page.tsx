@@ -22,6 +22,7 @@ import { StatusDot, type DotState } from "@/components/status-dot";
 import { MediaPlayer, MediaScope } from "@/components/media-scope";
 import {
   PROCESSING_TIMEOUT_MESSAGE,
+  assetFileSize,
   isSavedNotProcessed,
   isStuckProcessing,
   typicalProcessingSeconds,
@@ -156,7 +157,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           const held = heldRaw || stuck;
           const stale = isStaleUpload(asset);
           const canTranscribe = (asset.type === "AUDIO" || asset.type === "VIDEO") && !!asset.sourceFile;
-          const typicalSeconds = typicalProcessingSeconds({ fileSizeBytes: asset.fileSizeBytes, durationSeconds: asset.duration });
+          const typicalSeconds = typicalProcessingSeconds({ fileSizeBytes: assetFileSize(asset), durationSeconds: asset.duration });
           const processing = (asset.status === "TRANSCRIBING" || asset.status === "GENERATING") && !stuck;
           return (
             <li key={asset.id} className="rounded-3xl bg-surface p-4 text-sm">

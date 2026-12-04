@@ -124,19 +124,20 @@ export async function initUpload(
   }
 }
 
-/** The database column holds a 32-bit integer (about 2.1 GB at most). */
+/** The old `fileSizeBytes` column holds a 32-bit integer (about 2.1 GB at most). */
 const MAX_STORABLE_FILE_SIZE = 2_147_483_647;
 
 /**
- * A file's size in a form the database can store. Files past ~2.1 GB (a long
- * video easily is) used to overflow the column and make the final "save the
- * finished upload" step fail after the whole file had already uploaded, so
- * those are recorded as unknown (null) until the column is widened to 64-bit.
- * Nothing reads the stored size back today; the processing-time estimate uses
- * the real size straight from Drive.
+ * A file's size for the two size columns. Files past ~2.1 GB (a long video easily is) used to overflow the old
+ * 32-bit column and make the final "save the finished upload" step fail after the whole file had uploaded, so
+ * the old column gets null for those; `fileSizeBytesFull` (added Dec. 3, 2026) holds the real size of any file.
+ * Both are written so the older code still running against the shared database keeps working.
  */
-function storableFileSize(bytes: number | null): number | null {
-  return bytes !== null && bytes <= MAX_STORABLE_FILE_SIZE ? bytes : null;
+function storableFileSizes(bytes: number | null): { fileSizeBytes: number | null; fileSizeBytesFull: number | null } {
+  return {
+    fileSizeBytes: bytes !== null && bytes <= MAX_STORABLE_FILE_SIZE ? bytes : null,
+    fileSizeBytesFull: bytes,
+  };
 }
 
 /**
@@ -170,7 +171,7 @@ export async function finalizeUpload(
   if (asset.type === "DOCUMENT") {
     return prisma.asset.update({
       where: { id: assetId },
-      data: { sourceFile: driveFileId, fileSizeBytes: storableFileSize(driveStats.fileSizeBytes), status: "READY" },
+      data: { sourceFile: driveFileId, ...storableFileSizes(driveStats.fileSizeBytes), status: "READY" },
     });
   }
 
@@ -182,7 +183,7 @@ export async function finalizeUpload(
       data: {
         sourceFile: driveFileId,
         duration: stats.durationSeconds,
-        fileSizeBytes: storableFileSize(stats.fileSizeBytes),
+        ...storableFileSizes(stats.fileSizeBytes),
         status: "ERROR",
         errorMessage: OVER_LIMIT_MESSAGE,
       },
@@ -194,7 +195,7 @@ export async function finalizeUpload(
     data: {
       sourceFile: driveFileId,
       duration: stats.durationSeconds,
-      fileSizeBytes: storableFileSize(stats.fileSizeBytes),
+      ...storableFileSizes(stats.fileSizeBytes),
       status: "TRANSCRIBING",
       processingStartedAt: new Date(),
     },

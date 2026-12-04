@@ -68,9 +68,11 @@ model Asset {
    */
   duration      Int?
   /**
-   * Bytes — from Drive's file metadata, captured at finalize time to estimate processing time before attempting transcription. Assumes realistic reporter-clip sizes (well under 2GB); revisit the type if that ever stops holding.
+   * Bytes — from Drive's file metadata, captured at finalize time to estimate processing time before attempting transcription. A 32-bit Int, so files over ~2.1 GB are stored as null here; read `fileSizeBytesFull` first (see `assetFileSize`). Kept and still written so older code reading this column keeps working.
    */
   fileSizeBytes Int?
+  /// The file's size in bytes with no 2.1 GB ceiling (added Dec. 3, 2026; null on older rows, which fall back to `fileSizeBytes`). A Float rather than BigInt on purpose: a double holds every whole number up to ~9 PB exactly, and a JS bigint would break the JSON replies that send whole asset rows back to the browser.
+  fileSizeBytesFull Float?
   /// The file's MIME type as the browser reported it at upload — lets the page tell a photo (image/*) from a PDF among DOCUMENT assets without changing the AssetType enum, which the live site's older code couldn't read.
   mimeType      String?
   uploadedAt    DateTime    @default(now())

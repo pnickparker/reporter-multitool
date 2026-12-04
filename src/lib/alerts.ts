@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { assetFileSize } from "@/lib/assets/processing-limits";
 
 /**
  * Tells Nick when a recording fails to process, so he hears about problems before a
@@ -56,15 +57,24 @@ export async function alertAssetProblem(assetId: string, headline: string, whatH
   try {
     const asset = await prisma.asset.findUnique({
       where: { id: assetId },
-      select: { type: true, uploadedAt: true, fileSizeBytes: true, duration: true, projectId: true, project: { select: { name: true } } },
+      select: {
+        type: true,
+        uploadedAt: true,
+        fileSizeBytes: true,
+        fileSizeBytesFull: true,
+        duration: true,
+        projectId: true,
+        project: { select: { name: true } },
+      },
     });
+    const size = asset ? assetFileSize(asset) : null;
     const site = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "reporter-multitool.vercel.app"}`;
     const facts = asset
       ? [
           `Project: ${asset.project.name}`,
           `Type: ${asset.type}`,
           `Uploaded: ${asset.uploadedAt.toISOString()}`,
-          asset.fileSizeBytes ? `Size: ${(asset.fileSizeBytes / 1e6).toFixed(0)} MB` : null,
+          size ? `Size: ${(size / 1e6).toFixed(0)} MB` : null,
           asset.duration ? `Length: ${(asset.duration / 60).toFixed(1)} min` : null,
           `Open: ${site}/projects/${asset.projectId}`,
         ].filter(Boolean)
