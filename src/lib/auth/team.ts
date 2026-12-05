@@ -14,6 +14,9 @@ export const TEAM_MEMBER_COOKIE = "team_member";
 /** Can delete any project, including older ones that have no creator ("Unassigned"). */
 export const ADMIN_NAME = "Nick";
 
+/** Everyone on the team always gets a space and a spot on the "Who are you?" list, even before their first project. */
+export const TEAM_ROSTER = ["Nick", "Cody", "Fred", "Michael"] as const;
+
 const MAX_NAME_LENGTH = 40;
 
 /** Signs the team-member cookie; the passphrase is already the one secret the app's gate depends on. */
@@ -37,6 +40,16 @@ export function sameName(a: string | null | undefined, b: string | null | undefi
 /** An existing spelling of the name if there is one, so "nick" typed on a new phone becomes "Nick". */
 export function matchExistingName(name: string, existing: string[]): string {
   return existing.find((e) => sameName(e, name)) ?? name;
+}
+
+/** The picker list: the roster first (Nick on top), then anyone else who has started a project, A to Z. Roster spelling wins. */
+export function mergeTeamNames(fromProjects: string[]): string[] {
+  const names: string[] = [...TEAM_ROSTER];
+  const extras: string[] = [];
+  for (const n of fromProjects) {
+    if (![...names, ...extras].some((e) => sameName(e, n))) extras.push(n);
+  }
+  return [...names, ...extras.sort((a, b) => a.localeCompare(b))];
 }
 
 function signature(name: string, secret: string): string {

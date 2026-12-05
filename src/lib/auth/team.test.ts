@@ -6,6 +6,7 @@ import {
   canViewProject,
   groupProjects,
   matchExistingName,
+  mergeTeamNames,
   normalizeName,
   readMember,
   signMember,
@@ -71,4 +72,9 @@ test("only an Unassigned project can be moved, and only by someone who has picke
   assert.equal(canClaimProject("Fred", null), true);
   assert.equal(canClaimProject("Fred", "Cody"), false);
   assert.equal(canClaimProject(null, null), false);
+});
+
+test("the picker always lists Nick, Cody, Fred and Michael, then any other project starters", () => {
+  assert.deepEqual(mergeTeamNames([]), ["Nick", "Cody", "Fred", "Michael"]);
+  assert.deepEqual(mergeTeamNames(["michael", "Zed", "cody", "Abe"]), ["Nick", "Cody", "Fred", "Michael", "Abe", "Zed"]);
 });
