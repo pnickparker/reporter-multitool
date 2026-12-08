@@ -1,6 +1,7 @@
 import { SOCIAL_POST_SCORE_THRESHOLD } from "@/lib/ai/scoring";
 import { asUtterances, showQuoteSpeakers, speakerLabel, speakerNamesOf } from "@/lib/transcript-format";
 import { quoteContext, speakerOfQuote } from "@/lib/quote-context";
+import { resolveSpeakerTokens } from "@/lib/speaker-tokens";
 import { QuoteCard, type Quote } from "@/components/quote-card";
 import { SocialPostsView } from "@/components/social-posts-view";
 import type { Post } from "@/components/post-card";
@@ -12,7 +13,7 @@ export function QuotesView({
   quotes,
   segments,
   speakerNames,
-  posts = [],
+  posts: rawPosts = [],
 }: {
   quotes: Quote[];
   segments?: unknown;
@@ -28,6 +29,8 @@ export function QuotesView({
   const names = speakerNamesOf(speakerNames);
   const labelSpeakers = showQuoteSpeakers(utterances, names);
 
+  // Drafts name their speakers with markers; swap in the reporter's names (or the plain wording when unnamed).
+  const posts = rawPosts.map((p) => ({ ...p, copy: resolveSpeakerTokens(p.copy, names) }));
   const postsByQuote = new Map<string, QuotePost[]>();
   for (const p of posts) {
     if (p.quoteId) postsByQuote.set(p.quoteId, [...(postsByQuote.get(p.quoteId) ?? []), p]);

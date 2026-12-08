@@ -69,3 +69,12 @@ test("a whole-project export has one block per recording and no Markdown marks",
   assert.doesNotMatch(text, /\*\*|^#/m);
   assert.match(buildProjectText(a.project, []), /No assets in this project yet\./);
 });
+
+test("speaker markers in post drafts become the speaker's name, or the plain wording when unnamed", () => {
+  const posts = [{ id: "s3", assetId: "asset1", quoteId: "q1", platform: "Facebook", copy: "[[A|The coach]] says the kids never quit.", quoteCheck: null }];
+  const named = buildAssetText(asset({ speakerNames: { A: "Coach Smith" }, socialPosts: posts }));
+  assert.match(named, /FACEBOOK\n\nCoach Smith says the kids never quit\./);
+  const unnamed = buildAssetText(asset({ socialPosts: posts }));
+  assert.match(unnamed, /FACEBOOK\n\nThe coach says the kids never quit\./);
+  assert.doesNotMatch(unnamed, /\[\[/);
+});

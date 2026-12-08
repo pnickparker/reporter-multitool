@@ -69,7 +69,7 @@ Typical times: a short clip usually takes a minute or two; a long interview can 
 ## 5. Check and fix the transcript
 
 - **Speaker labels are a best guess.** Look at them before you publish anything.
-- **Give a speaker a real name:** open the **Transcript** box under your recording, tap "Speaker A" and type "Coach Smith". The name shows in the transcript, on each top quote and in exported text.
+- **Give a speaker a real name:** open the **Transcript** box under your recording, tap "Speaker A" and type "Coach Smith". The name shows in the transcript, on each top quote, in exported text, and in social posts written afterward.
 - **Labels look wrong?** In the **Transcript** box, tap **Re-run…** and choose how many people were talking (2 is a good default for a one-on-one interview). Re-running replaces the transcript, quotes and posts. If it can't finish, your earlier ones are kept.
 - Transcripts can have errors — names, numbers and unusual words especially. **Check anything you will quote against the audio.**
 
@@ -87,7 +87,7 @@ How the quote check works, so you can trust the labels:
 
 ## 7. Social post drafts
 
-Each quote that scored 70 or higher has social posts written for it: open the **Top quotes** box, then tap **See social posts**, the tile beside **Copy** on the quote. Each draft is labelled with its platform and the time of the quote it came from. Drafts are written in AP style from the strongest quotes. If a draft shows **"Check before posting: some wording in quotation marks isn't in the transcript word for word,"** fix the quote or the wording before you publish. Always read a draft as if you wrote it — it goes out under your name.
+Each quote that scored 70 or higher has social posts written for it: open the **Top quotes** box, then tap **See social posts**, the tile beside **Copy** on the quote. Each draft is labelled with its platform and the time of the quote it came from. Drafts are written in AP style from the strongest quotes. If a draft shows **"Check before posting: some wording in quotation marks isn't in the transcript word for word,"** fix the quote or the wording before you publish. Once you've named a speaker, posts about their quotes use the name ("Coach Smith said…") instead of a description like "the coach"; rename them and the posts follow. Posts written before this keep their wording, and a name replaces the role, so name a speaker "Coach Smith" if you want the title kept. Always read a draft as if you wrote it — it goes out under your name.
 
 ## 8. Get your work out
 

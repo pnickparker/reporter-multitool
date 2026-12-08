@@ -9,6 +9,7 @@ import type {
 import { asUtterances, paragraphsOf, showQuoteSpeakers, speakerLabel, speakerNamesOf } from "../transcript-format.ts";
 import { speakerOfQuote } from "../quote-context.ts";
 import { formatRange } from "../quote-time.ts";
+import { resolveSpeakerTokens } from "../speaker-tokens.ts";
 
 /**
  * The text export: plain text a reporter can paste into a story, an email or a notes app. No Markdown marks
@@ -69,7 +70,8 @@ function quotesSection(quotes: FlaggedQuote[], transcript: Transcript | null, sp
   return lines;
 }
 
-function postsSection(posts: GeneratedSocialPost[]): string[] {
+function postsSection(posts: GeneratedSocialPost[], speakerNames: unknown): string[] {
+  const names = speakerNamesOf(speakerNames);
   const lines = ["SOCIAL POST DRAFTS", ""];
   if (posts.length === 0) return [...lines, "No social posts generated yet.", ""];
 
@@ -79,7 +81,7 @@ function postsSection(posts: GeneratedSocialPost[]): string[] {
   }
   for (const [platform, platformPosts] of byPlatform) {
     lines.push(platform.toUpperCase(), "");
-    for (const p of platformPosts) lines.push(p.copy, "");
+    for (const p of platformPosts) lines.push(resolveSpeakerTokens(p.copy, names), "");
   }
   return lines;
 }
@@ -102,7 +104,7 @@ function contentSections(type: AssetType, asset: AssetWithContent): string[] {
   return [
     ...transcriptSection(asset.transcript, asset.speakerNames),
     ...quotesSection(asset.flaggedQuotes, asset.transcript, asset.speakerNames),
-    ...postsSection(asset.socialPosts),
+    ...postsSection(asset.socialPosts, asset.speakerNames),
   ];
 }
 

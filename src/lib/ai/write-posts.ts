@@ -3,6 +3,9 @@ import { recordUsage } from "@/lib/usage/record";
 import { generateSocialPosts } from "./social-posts";
 import { fillMissingPosts } from "./post-coverage";
 import { checkPostQuotes, turnsFrom } from "./verify";
+import { asUtterances } from "@/lib/transcript-format";
+import { speakerOfQuote } from "@/lib/quote-context";
+import { resolveSpeakerTokens } from "@/lib/speaker-tokens";
 
 /**
  * Writes post drafts for every best moment scoring 70+ that doesn't have all its drafts yet — in any
@@ -18,6 +21,7 @@ export async function writeMissingPosts(assetId: string): Promise<{ stillMissing
   if (!asset.transcript) return { stillMissing: 0, written: 0 };
   const transcript = asset.transcript;
   const turns = turnsFrom(transcript.segments, transcript.text);
+  const utterances = asUtterances(transcript.segments);
 
   let written = 0;
   const { stillMissing } = await fillMissingPosts({
@@ -27,7 +31,7 @@ export async function writeMissingPosts(assetId: string): Promise<{ stillMissing
     generate: async (quotes) => {
       const { posts, usage } = await generateSocialPosts(
         transcript.text,
-        quotes.map((q) => ({ id: q.id, text: q.text, reason: q.reason })),
+        quotes.map((q) => ({ id: q.id, text: q.text, reason: q.reason, speaker: speakerOfQuote(q.text, q.timestamp, utterances) })),
       );
       if (usage) await recordUsage(assetId, { kind: "posts", usage });
       return posts;
@@ -41,7 +45,8 @@ export async function writeMissingPosts(assetId: string): Promise<{ stillMissing
           quoteId: p.quoteId,
           platform: p.platform,
           copy: p.copy,
-          quoteCheck: checkPostQuotes(p.copy, turns),
+          // Checked with speaker markers read as their plain wording, so a marker can never look like quoted text.
+          quoteCheck: checkPostQuotes(resolveSpeakerTokens(p.copy, {}), turns),
         })),
       });
       written += drafts.length;
