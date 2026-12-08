@@ -4,7 +4,7 @@ Decided in conversation on 2026-09-15, building on `REPORTER_MULTITOOL_BRIEF.md`
 
 **See also: "Reporter Multi-Tool: Product Plan"** — a fuller vision/workflow doc Nick built on claude.ai (not in this repo by design; saved as PDF to `~/Library/Mobile Documents/com~apple~CloudDocs/01_Multitool/`). It's the source of truth for the *why* behind v1 scope and the locked build order below; this file stays the technical build log.
 
-## Update 2026-12-08 (afternoon): tiled project page, speaker on each quote, plain-text export — branch `project-page-tiles`, NOT merged
+## Update 2026-12-08 (afternoon): tiled project page, speaker on each quote, plain-text export — branch `project-page-tiles`, merged to main and live (commit 4c8cf4f)
 
 Decided with Nick today (from the Workbench idea `idea-mt-post-organization`, items 1–3 and 5, and his wish for less scrolling and for drafts that clearly belong to a moment). Built on the MacBook Pro; local sign-in there works again (the Google client secret and `SITE_PASSPHRASE` in `.env` were replaced from the clipboard, and the Google secret was checked with the fake-refresh-token test: `invalid_grant`).
 - **Two boxes under each recording** (`src/components/asset-panels.tsx`): **Transcript** (left) and **Top quotes** (right), rounded tiles in the violet/green look, full-width panel opening underneath, one open at a time, tap again to close. **Top quotes starts open** (Transcript if there are no quotes). Closed panels are hidden, not removed, so a half-typed speaker name or an expanded "Show more" survives switching. A note, or a recording with no speech, keeps its old layout (no boxes). The Transcript box holds the speaker names, Re-run, Copy and Captions (.srt), then the text; it no longer has its own "Show full transcript" toggle.
@@ -88,6 +88,10 @@ A new Claude session (for example on another computer) has none of the earlier c
 **Send when the new version goes live (after the merge). Goes with a short message from Nick.**
 
 **What's new**
+- **A tidier recording page.** Under each recording there are now two boxes, **Transcript** (speaker names, Re-run, Copy, Captions) and **Top quotes**. Tap one to open it, and tap it again to close it.
+- **Social posts sit under their quote.** On a quote, tap **See social posts** (next to **Copy**) to read the posts written for it. Each is labelled with the platform and the quote's time.
+- **Each quote shows who said it.** When you give a speaker a name, their quotes use it.
+- **Export text is now a plain text file (.txt)** that pastes cleanly into Word or email. **Captions (.srt)** is still for video editors.
 - **New look**, and a big circle button on Home: tap it to open your camera (photo or video); it uploads on its own when you finish. **Note** is for typed or dictated notes; **Upload** is for anything already on your phone (video, audio, photos, PDFs).
 - **Your recording is safe if your signal drops.** Uploads retry on their own and pick up where they stopped. A copy is also kept on your phone until the upload finishes. If you ever see **Try again**, tap it — don't re-record. **Save to phone** puts a copy in your Photos.
 - **You can see what it's doing.** While a recording is processed you'll see the steps, a timer, and how long it usually takes. **You can close the app; it keeps going.**
