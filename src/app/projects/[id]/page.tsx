@@ -22,6 +22,7 @@ import { StatusDot, type DotState } from "@/components/status-dot";
 import { MediaPlayer, MediaScope } from "@/components/media-scope";
 import {
   PROCESSING_TIMEOUT_MESSAGE,
+  assetFileSize,
   isSavedNotProcessed,
   isStuckProcessing,
   typicalProcessingSeconds,
@@ -156,7 +157,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           const held = heldRaw || stuck;
           const stale = isStaleUpload(asset);
           const canTranscribe = (asset.type === "AUDIO" || asset.type === "VIDEO") && !!asset.sourceFile;
-          const typicalSeconds = typicalProcessingSeconds({ fileSizeBytes: asset.fileSizeBytes, durationSeconds: asset.duration });
+          const typicalSeconds = typicalProcessingSeconds({ fileSizeBytes: assetFileSize(asset), durationSeconds: asset.duration });
           const processing = (asset.status === "TRANSCRIBING" || asset.status === "GENERATING") && !stuck;
           return (
             <li key={asset.id} className="rounded-3xl bg-surface p-4 text-sm">
@@ -249,12 +250,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     collapsible={asset.type === "AUDIO" || asset.type === "VIDEO"}
                     assetId={asset.type === "AUDIO" || asset.type === "VIDEO" ? asset.id : undefined}
                     speakerNames={asset.speakerNames}
-                  />
-                )}
-                {canTranscribe && asset.status === "READY" && asset.transcript && asset.transcript.text.trim().length > 0 && (
-                  <RerunTranscript
-                    assetId={asset.id}
-                    typicalMinutes={typicalSeconds === null ? null : Math.max(1, Math.ceil(typicalSeconds / 60))}
+                    rerun={
+                      canTranscribe && asset.status === "READY" && asset.transcript.text.trim().length > 0 ? (
+                        <RerunTranscript
+                          assetId={asset.id}
+                          typicalMinutes={typicalSeconds === null ? null : Math.max(1, Math.ceil(typicalSeconds / 60))}
+                        />
+                      ) : undefined
+                    }
                   />
                 )}
                 <QuotesView quotes={asset.flaggedQuotes} segments={asset.transcript?.segments} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { speakerLabel } from "@/lib/transcript-format";
 
@@ -14,10 +14,13 @@ export function SpeakerNames({
   assetId,
   speakers,
   names,
+  footer,
 }: {
   assetId: string;
   speakers: string[];
   names: Record<string, string>;
+  /** Shown under the names, inside the box (the "Speaker labels look wrong? Re-run…" link). */
+  footer?: ReactNode;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
@@ -90,6 +93,7 @@ export function SpeakerNames({
         )}
       </ul>
       {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+      {footer && <div className="mt-1">{footer}</div>}
     </div>
   );
 }

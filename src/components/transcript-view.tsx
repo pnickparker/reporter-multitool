@@ -1,4 +1,5 @@
-import { asUtterances, speakerLabel, speakerNamesOf, speakersIn, transcriptPlainText } from "@/lib/transcript-format";
+import type { ReactNode } from "react";
+import { asUtterances, paragraphsOf, speakerLabel, speakerNamesOf, speakersIn, transcriptPlainText } from "@/lib/transcript-format";
 import { SpeakerNames } from "@/components/speaker-names";
 import { TextActions } from "@/components/text-actions";
 import { ExportTextButton } from "@/components/export-text-button";
@@ -15,6 +16,7 @@ export function TranscriptView({
   collapsible = false,
   assetId,
   speakerNames,
+  rerun,
 }: {
   text: string;
   segments: unknown;
@@ -23,6 +25,8 @@ export function TranscriptView({
   assetId?: string;
   /** The names saved for this recording's speakers (raw stored value). */
   speakerNames?: unknown;
+  /** The "Speaker labels look wrong? Re-run…" control, when a re-run is possible. */
+  rerun?: ReactNode;
 }) {
   const utterances = asUtterances(segments);
   const names = speakerNamesOf(speakerNames);
@@ -43,15 +47,31 @@ export function TranscriptView({
       <p className="whitespace-pre-wrap">{text}</p>
     ) : (
       <div className="flex flex-col gap-4">
-        {utterances.map((u, i) => (
-          <p key={i}>
-            <span className="font-semibold text-violet-soft">{speakerLabel(u.speaker, names)}:</span> {u.text}
-          </p>
-        ))}
+        {utterances.map((u, i) => {
+          // A long turn (a monologue, or a re-run as "1 person") is broken into paragraphs, not one wall of text.
+          const [first, ...rest] = paragraphsOf(u);
+          return (
+            <div key={i} className="flex flex-col gap-3">
+              <p>
+                <span className="font-semibold text-violet-soft">{speakerLabel(u.speaker, names)}:</span> {first}
+              </p>
+              {rest.map((p, j) => (
+                <p key={j}>{p}</p>
+              ))}
+            </div>
+          );
+        })}
       </div>
     );
 
-  const naming = assetId && speakers.length > 0 ? <SpeakerNames assetId={assetId} speakers={speakers} names={names} /> : null;
+  // The re-run link sits in the "Who's talking?" box, under the names it would change; with no speaker
+  // turns to name, it stands on its own.
+  const naming =
+    assetId && speakers.length > 0 ? (
+      <SpeakerNames assetId={assetId} speakers={speakers} names={names} footer={rerun} />
+    ) : (
+      rerun ?? null
+    );
   // Above the text, so a long transcript doesn't have to be scrolled to the end to copy it.
   const copyButton = (
     <div className="flex flex-wrap items-center gap-x-4">

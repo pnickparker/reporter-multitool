@@ -45,6 +45,11 @@ const FIXED_OVERHEAD_SECONDS = 55; // measured ~43 s of AI steps, plus authentic
  */
 const FALLBACK_BYTES_PER_AUDIO_SECOND = 250_000;
 
+/** A saved recording's size in bytes: the full-size column when it's set, else the old 32-bit one (null over ~2.1 GB). */
+export function assetFileSize(asset: { fileSizeBytes: number | null; fileSizeBytesFull: number | null }): number | null {
+  return asset.fileSizeBytesFull ?? asset.fileSizeBytes;
+}
+
 export interface ProcessingEstimateInput {
   /** Bytes — from Drive's file metadata. */
   fileSizeBytes: number | null;
