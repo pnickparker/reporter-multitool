@@ -4,6 +4,19 @@ Decided in conversation on 2026-09-15, building on `REPORTER_MULTITOOL_BRIEF.md`
 
 **See also: "Reporter Multi-Tool: Product Plan"** — a fuller vision/workflow doc Nick built on claude.ai (not in this repo by design; saved as PDF to `~/Library/Mobile Documents/com~apple~CloudDocs/01_Multitool/`). It's the source of truth for the *why* behind v1 scope and the locked build order below; this file stays the technical build log.
 
+## Update 2026-12-08: drag-and-drop and several files at once (update plan items 9 and 11), on branch `drag-drop-upload`
+
+Nick tried dragging several short videos onto the desktop app and nothing happened. Neither feature had been built: the Nov. 30 plan's revised order moved both to "next round". Built in `src/components/capture-actions.tsx`:
+- **The whole window is the drop target** on Home, /capture and the project page, with a full-screen "Drop to upload" overlay while files are dragged over it. Catching the drop also stops the browser from opening the file in place of the app.
+- **A queue, one file at a time.** Each file still goes through the same backup copy (`savePending`) and resumable upload, so the never-lose-a-recording path is unchanged. Files dropped while a batch is running join the end. Progress reads "File 2 of 3 · Uploading… 40%" with the file name.
+- **One project per batch from Home.** The first file goes to `/api/quick-capture`. Once that file has a project (or its upload has started, if it failed partway), the rest go to `/api/projects/<id>/assets`. The page opens the project, or refreshes, once, after the whole batch.
+- **Several at once in the Upload picker on computers only** (`pointer: fine`), per the plan's suggestion, so phones don't copy many big files into their storage at once.
+- **Files that aren't recordings, photos or PDFs** (or a dropped folder) are skipped with a note naming them.
+- A failed file stays in the "waiting to upload" list with **Try again**, and the batch carries on.
+- Wording says "computer" instead of "phone" on computers.
+
+**Verified on the Mac Studio** (after replacing its Google secret, see standing rules): two generated PNGs plus a `.txt` dropped on Home. The `.txt` was skipped with a note, the first image created "Quick Capture — Dec 8, 2026" through `/api/quick-capture/init`, the second went to that project's `/assets/init`, both finished as **Photo · Ready** in Drive, and the page opened the project once. A stubbed run (server and Drive replies faked in the page) also checked a fourth file dropped mid-batch: "File 1 of 3" became "File 1 of 4" and it joined the same project. Test rows were deleted by exact ID and the two test images trashed in Drive by exact name. **Not yet checked:** real videos, a real drag from Finder (the test dispatched drop events from a script), Safari and Firefox, and phones (where only one file at a time is offered).
+
 ## Update 2026-10-14 (night): "privacy, cost log, alerts" branch — built while Nick was away, NOT pushed, NOT live
 
 Branch **`privacy-cost-alerts`** (from `main` at `f1689f9`). Three builds, all tested against the real services. **Not pushed or deployed. Nick tests on his phone via the branch address before merging.** The schema changes are add-only (two new tables, `UsageRecord` and `AlertLog`), so the live site is unaffected even though the database is shared.
@@ -46,7 +59,7 @@ A new Claude session (for example on another computer) has none of the earlier c
 - **This is not the Next.js you know** (see `AGENTS.md`): read `node_modules/next/dist/docs/` before writing Next.js code.
 - **Local development and production share ONE database** (Supabase). Treat local writes as real. Schema changes must be **add-only** (new optional columns): the live site's code runs against the same database, and adding enum values or changing column types would break it.
 - **Testing flow:** testers use the live site (`main`). New work goes on a branch; Vercel preview addresses need a Vercel login (testers can't open them), so test on Nick's phone via the branch's stable address (`reporter-multitool-git-<branch>-mobile-news.vercel.app`, pattern confirmed for `redesign-purple-green`), then merge to `main`. Vercel → Deployments → Instant Rollback undoes a bad live deploy.
-- **Known: the Mac Studio's local `.env` has a stale `GOOGLE_CLIENT_SECRET`** (so Drive calls from local dev there can fail with `invalid_client`; production is fine). Fix it from the Vercel dashboard, not by pasting values into chat.
+- **Google client secrets (fixed 2026-12-08).** The Mac Studio's `.env` held a secret that had been deleted in Google, and so did the saved Passwords entry. Vercel marks its copy Sensitive, so it can't be revealed or copied. The OAuth client allows two secrets: **…5QZk** (created Sept. 28) is the live site's — Google's usage count showed 15 uses in 8 days. The spare **…VRIO** (Sept. 17, 2 uses) was deleted and replaced with a new one, now in the Mac Studio's `.env`. If another computer's local setup used VRIO, it needs the new one too. To find which secret is in use, Google shows "used N times in the past 8 days" when you start to disable a secret (then cancel). To check a secret without exposing it, send a fake refresh token: `invalid_client` means a bad secret, `invalid_grant` means a good one.
 
 ## Tell the testers — running list (started 2026-10-13; written for them, plain language; add as we go)
 
@@ -64,6 +77,7 @@ A new Claude session (for example on another computer) has none of the earlier c
 - **For audio, use your phone's own voice recorder, then Upload it** (that's the most reliable way to record an interview).
 - **Turn off Low Power Mode before you shoot video.** The camera now keeps the screen awake while you record, so it won't lock mid-clip, but Low Power Mode can override that and lock the screen after 30 seconds. If a video stops short, keep the clip (don't tap Retake); what was recorded is still there.
 - **Captions (.srt)** under a transcript gives you a timed caption file for video editors like Premiere or CapCut.
+- **On a computer, drag files onto the page** or pick several at once with **Upload**. They upload one at a time into one project.
 - Word documents aren't supported yet (photos, PDFs, video and audio are).
 - A long or old video stored in iCloud can take many minutes on "preparing…" before the upload starts — that's the phone, not the app.
 - Very large videos can't be sent with Share video; use **Open in Drive** instead.
@@ -336,7 +350,7 @@ Confirmed with real data: the stuck video (`20260930_202038.mp4`) is **274.7MB a
 
 **Still worth deciding, not yet built:** a safety net so a future stuck asset doesn't just sit there silently forever even if some other, different cause trips the same failure mode — e.g., a Vercel Cron job that sweeps for assets stuck in `TRANSCRIBING`/`GENERATING` past some age and marks them `ERROR` with an explanatory message. Not built yet since the specific cause here is now fixed and this would be new infrastructure (Vercel Cron) — worth a deliberate decision with Nick rather than building reflexively.
 
-**Also found, not yet fixed: the Mac Studio's local `.env` has a stale `GOOGLE_CLIENT_SECRET`.** Confirmed by a live call to Google returning `invalid_client`. This is unrelated to the first-week stuck-video bug (production's copy is fine — the audio file that succeeded right after proves that), but local dev on that specific machine can't authenticate to Drive until its `.env` is updated with the current secret value. Not urgent; just don't trust Drive-dependent local testing on the Mac Studio until this is fixed.
+**Also found (fixed 2026-12-08, see the standing rules): the Mac Studio's local `.env` has a stale `GOOGLE_CLIENT_SECRET`.** Confirmed by a live call to Google returning `invalid_client`. This is unrelated to the first-week stuck-video bug (production's copy is fine — the audio file that succeeded right after proves that), but local dev on that specific machine can't authenticate to Drive until its `.env` is updated with the current secret value. Not urgent; just don't trust Drive-dependent local testing on the Mac Studio until this is fixed.
 
 **Decided with Nick: don't build the async/webhook rearchitecture that would remove the time limit entirely, at least not yet.** That's the only way to support arbitrarily long recordings (e.g., a full hour-long sit-down interview) — real work, not a tweak, since it means decoupling transcription from any single Vercel function's execution window via AssemblyAI's webhook callback instead of waiting inline. Matches the product's original framing (fast field captures, not long sit-downs) — revisit only if real tester feedback says otherwise.
 

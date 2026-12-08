@@ -16,6 +16,9 @@ It's built to. The iPhone is the best tested; Android testers are still giving u
 **What can I upload?**
 Video, audio, photos, PDFs and typed notes. Word documents aren't supported yet.
 
+**Can I upload several files at once?**
+On a computer, yes: drag them onto the page, or pick several with **Upload**. They go up one at a time into the same project. On a phone, upload one at a time.
+
 **How long can a recording be?**
 Roughly 40 minutes of video or 1½ hours of audio is processed automatically. Longer or bigger files are saved safely and show **Saved, not transcribed**; tap **Transcribe now** to try. File *size* matters as much as length (4K video is huge).
 
