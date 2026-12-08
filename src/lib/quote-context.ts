@@ -137,3 +137,29 @@ export function quoteContext(quoteText: string, utterances: Utterance[]): QuoteC
   }
   return null;
 }
+
+/**
+ * Who said a quote: the speaker's letter ("A"), or null when it can't be told. Found by the quote's words, which is
+ * reliable for every quote (older ones have start times that can be a few seconds off); when the same words appear
+ * in more than one turn ("I think so"), the turn whose time range holds the quote's start wins, else the nearest.
+ * Nothing is saved: like "Show more", it's worked out from the transcript the page already has.
+ */
+export function speakerOfQuote(quoteText: string, startSeconds: number, utterances: Utterance[]): string | null {
+  const quote = pieces(quoteText);
+  const startMs = startSeconds * 1000;
+  const matches = quote.length === 0 ? [] : utterances.filter((turn) => turn.speaker && locate(wordsOfTurn(turn), quote));
+
+  if (matches.length === 1) return matches[0].speaker ?? null;
+  if (matches.length > 1) {
+    const holding = matches.find((t) => typeof t.start === "number" && typeof t.end === "number" && startMs >= t.start && startMs <= t.end);
+    if (holding) return holding.speaker ?? null;
+    const distance = (t: Utterance) => (typeof t.start === "number" ? Math.abs(t.start - startMs) : Infinity);
+    return [...matches].sort((a, b) => distance(a) - distance(b))[0].speaker ?? null;
+  }
+
+  // Words not found (shouldn't happen for a checked quote): fall back to the turn the start time falls in.
+  const holding = utterances.find(
+    (t) => t.speaker && typeof t.start === "number" && typeof t.end === "number" && startMs >= t.start && startMs <= t.end,
+  );
+  return holding?.speaker ?? null;
+}

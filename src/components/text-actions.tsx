@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 /** Fallback for browsers that refuse the async clipboard API: select a throwaway textarea and use the older copy command. */
 function legacyCopy(text: string): boolean {
@@ -21,12 +21,22 @@ function legacyCopy(text: string): boolean {
   return ok;
 }
 
-/** Full 44px thumb-sized on touch screens; slimmer when the pointer is a mouse. */
-const BUTTON_CLASS =
-  "inline-flex min-h-11 items-center rounded-full bg-line px-5 text-sm font-medium text-ink hover:brightness-125 pointer-fine:min-h-8 pointer-fine:px-4 pointer-fine:text-[13px]";
+/** Full 44px thumb-sized on touch screens; slimmer when the pointer is a mouse (see .tile-btn). */
+const BUTTON_CLASS = "tile-btn";
 
 /** Copy — and, where the phone supports it, Share — a piece of text like a flagged quote or a drafted post. */
-export function TextActions({ text, label }: { text: string; label: string }) {
+export function TextActions({
+  text,
+  label,
+  className = "mt-3",
+  children,
+}: {
+  text: string;
+  label: string;
+  className?: string;
+  /** More tiles for the same row (for example "See social posts" on a quote). */
+  children?: ReactNode;
+}) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [canShare, setCanShare] = useState(false);
 
@@ -54,7 +64,7 @@ export function TextActions({ text, label }: { text: string; label: string }) {
   }
 
   return (
-    <div className="mt-3 flex gap-2">
+    <div className={`flex flex-wrap gap-2 ${className}`}>
       <button type="button" onClick={copy} aria-label={`Copy ${label}`} className={BUTTON_CLASS}>
         {feedback ?? "Copy"}
       </button>
@@ -63,6 +73,7 @@ export function TextActions({ text, label }: { text: string; label: string }) {
           Share
         </button>
       )}
+      {children}
     </div>
   );
 }

@@ -18,16 +18,16 @@ export function ExportTextButton({
   href,
   label = "Export text",
   title,
-  mimeType = "text/markdown",
-  fallbackName = "export.md",
+  mimeType = "text/plain",
+  fallbackName = "export.txt",
   asFile = false,
 }: {
-  /** Endpoint that returns the markdown, e.g. /api/assets/<id>/export. */
+  /** Endpoint that returns the text, e.g. /api/assets/<id>/export. */
   href: string;
   label?: string;
   /** Used as the share sheet's subject line. */
   title: string;
-  /** Type of the downloaded file, when it isn't markdown. */
+  /** Type of the downloaded file, when it isn't plain text. */
   mimeType?: string;
   /** File name to use if the endpoint doesn't send one. */
   fallbackName?: string;
@@ -105,7 +105,7 @@ export function ExportTextButton({
 
   return (
     <span className="inline-flex items-center gap-2">
-      <button type="button" onClick={handleClick} disabled={busy} className="link-action text-violet-soft">
+      <button type="button" onClick={handleClick} disabled={busy} className="tile-btn">
         {busy ? "Preparing…" : prepared !== null ? "Tap to share" : label}
       </button>
       {error && <span className="text-xs text-danger">{error}</span>}

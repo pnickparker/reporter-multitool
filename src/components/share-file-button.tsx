@@ -108,7 +108,7 @@ export function ShareFileButton({
           href={`https://drive.google.com/file/d/${driveFileId}/view`}
           target="_blank"
           rel="noopener noreferrer"
-          className="link-action text-violet-soft"
+          className="tile-btn"
         >
           Open in Drive
         </a>
@@ -122,7 +122,7 @@ export function ShareFileButton({
         type="button"
         onClick={handleClick}
         disabled={busy}
-        className="link-action text-violet-soft"
+        className="tile-btn"
       >
         {busy ? "Preparing…" : preparedFile ? "Tap to share" : label}
       </button>

@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { BUTTER_SCORE_THRESHOLD, SOCIAL_POST_SCORE_THRESHOLD } from "@/lib/ai/scoring";
 import type { QuoteContext } from "@/lib/quote-context";
+import { formatRange } from "@/lib/quote-time";
 import { TextActions } from "@/components/text-actions";
 import { SeekChip } from "@/components/media-scope";
+import { PostCard, type Post } from "@/components/post-card";
 
 export interface Quote {
   id: string;
@@ -16,20 +18,6 @@ export interface Quote {
   /** "exact" or "adjusted" (see lib/ai/verify.ts); absent on quotes saved before the check existed. */
   verification?: string | null;
   engagementScore: number;
-}
-
-function formatTimestamp(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60)
-    .toString()
-    .padStart(2, "0");
-  return `${m}:${s}`;
-}
-
-/** "1:00–1:14" for a quote with a known end (the end rounded up so the range covers the whole quote); just the start for older quotes without one. */
-function formatRange(start: number, end?: number | null): string {
-  if (typeof end !== "number" || end <= start) return formatTimestamp(start);
-  return `${formatTimestamp(start)}–${formatTimestamp(Math.ceil(end))}`;
 }
 
 const RING_RADIUS = 20;
@@ -73,8 +61,21 @@ function ScoreRing({ score, strong }: { score: number; strong: boolean }) {
  * One best moment. "Show more" adds the sentence before and after from the same speaker's turn (lighter text);
  * the time range, the play button and Copy follow whatever is showing. Not saved: it's back to the pick on reload.
  */
-export function QuoteCard({ q, context }: { q: Quote; context: QuoteContext | null }) {
+export function QuoteCard({
+  q,
+  context,
+  speaker,
+  posts = [],
+}: {
+  q: Quote;
+  context: QuoteContext | null;
+  /** Who said it ("Speaker A", or the name the reporter gave them); null when there's nothing worth labelling. */
+  speaker?: string | null;
+  /** The post drafts written for this quote. */
+  posts?: Post[];
+}) {
   const [expanded, setExpanded] = useState(false);
+  const [showPosts, setShowPosts] = useState(false);
   const strong = q.engagementScore >= SOCIAL_POST_SCORE_THRESHOLD;
 
   const before = expanded ? context?.before ?? null : null;
@@ -86,6 +87,7 @@ export function QuoteCard({ q, context }: { q: Quote; context: QuoteContext | nu
 
   return (
     <li className="rounded-3xl bg-surface-2 p-4">
+      {speaker && <p className="mb-1 text-xs font-bold uppercase tracking-wide text-violet-soft">{speaker}</p>}
       <div className="flex items-start justify-between gap-3">
         <p className="text-[17px] font-medium leading-relaxed">
           &ldquo;
@@ -108,7 +110,6 @@ export function QuoteCard({ q, context }: { q: Quote; context: QuoteContext | nu
             {expanded ? "Show less" : "Show more"}
           </button>
         )}
-        {strong && <span className="text-xs font-bold text-mint">Post drafts generated</span>}
         {q.engagementScore >= BUTTER_SCORE_THRESHOLD && (
           <span
             title={`Scored ${BUTTER_SCORE_THRESHOLD} or higher — one of the strongest quotes`}
@@ -124,7 +125,25 @@ export function QuoteCard({ q, context }: { q: Quote; context: QuoteContext | nu
           Adjusted to match the transcript word for word (the AI had skipped some words).
         </p>
       )}
-      <TextActions text={copyText} label="quote" />
+      <TextActions text={copyText} label="quote">
+        {posts.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowPosts((v) => !v)}
+            aria-expanded={showPosts}
+            className="tile-btn text-mint"
+          >
+            {showPosts ? "Hide social posts" : "See social posts"}
+          </button>
+        )}
+      </TextActions>
+      {showPosts && posts.length > 0 && (
+        <ul className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+          {posts.map((p) => (
+            <PostCard key={p.id} post={p} source={formatRange(q.timestamp, q.endTimestamp)} className="bg-surface" />
+          ))}
+        </ul>
+      )}
     </li>
   );
 }

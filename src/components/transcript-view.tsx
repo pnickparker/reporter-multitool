@@ -6,21 +6,18 @@ import { ExportTextButton } from "@/components/export-text-button";
 
 /**
  * Shows speaker-labeled turns when diarization data is available, falling
- * back to the flat transcript text. `collapsible` tucks it behind a toggle —
- * for recordings, where the best moments below are the point; a note's text
- * IS its content, so those stay open.
+ * back to the flat transcript text. For recordings it sits inside the
+ * Transcript box (see AssetPanels), which is what opens and closes it.
  */
 export function TranscriptView({
   text,
   segments,
-  collapsible = false,
   assetId,
   speakerNames,
   rerun,
 }: {
   text: string;
   segments: unknown;
-  collapsible?: boolean;
   /** When given, speakers can be named from here. */
   assetId?: string;
   /** The names saved for this recording's speakers (raw stored value). */
@@ -74,8 +71,8 @@ export function TranscriptView({
     );
   // Above the text, so a long transcript doesn't have to be scrolled to the end to copy it.
   const copyButton = (
-    <div className="flex flex-wrap items-center gap-x-4">
-      <TextActions text={transcriptPlainText(text, utterances, names)} label="transcript" />
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <TextActions text={transcriptPlainText(text, utterances, names)} label="transcript" className="" />
       {assetId && utterances.length > 0 && (
         <ExportTextButton
           href={`/api/assets/${assetId}/captions`}
@@ -89,27 +86,11 @@ export function TranscriptView({
     </div>
   );
 
-  if (!collapsible) {
-    return (
-      <div className="mt-3 leading-relaxed text-ink/90">
-        {naming}
-        {copyButton}
-        <div className="mt-3">{body}</div>
-      </div>
-    );
-  }
-
   return (
-    <details className="group mt-2">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold text-violet-soft [&::-webkit-details-marker]:hidden">
-        <span className="group-open:hidden">Show full transcript</span>
-        <span className="hidden group-open:inline">Hide transcript</span>
-      </summary>
-      <div className="mt-1 leading-relaxed text-ink/90">
-        {naming}
-        {copyButton}
-        <div className="mt-3">{body}</div>
-      </div>
-    </details>
+    <div className="leading-relaxed text-ink/90">
+      {naming}
+      {copyButton}
+      <div className="mt-3">{body}</div>
+    </div>
   );
 }

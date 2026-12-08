@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { canViewAssetId } from "@/lib/auth/team-member";
 import { prisma } from "@/lib/db";
-import { buildAssetMarkdown } from "@/lib/export/asset-markdown";
+import { buildAssetText } from "@/lib/export/asset-text";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,13 +17,13 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Asset not found" }, { status: 404 });
   }
 
-  const markdown = buildAssetMarkdown(asset);
+  const text = buildAssetText(asset);
   const safeName = asset.project.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
-  const filename = `${safeName}-${asset.type.toLowerCase()}-${asset.id.slice(0, 8)}.md`;
+  const filename = `${safeName}-${asset.type.toLowerCase()}-${asset.id.slice(0, 8)}.txt`;
 
-  return new NextResponse(markdown, {
+  return new NextResponse(text, {
     headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Type": "text/plain; charset=utf-8",
       "Content-Disposition": `attachment; filename="${filename}"`,
     },
   });

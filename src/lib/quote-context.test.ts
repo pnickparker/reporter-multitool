@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { quoteContext } from "./quote-context.ts";
+import { quoteContext, speakerOfQuote } from "./quote-context.ts";
 import type { Utterance } from "./transcript-format.ts";
 
 /** A turn with one word per second, so timings are easy to read. */
@@ -73,4 +73,26 @@ test("curly apostrophes and dashes match the stored quote", () => {
   const ctx = quoteContext("We're back — and we're hungry.", [t]);
   assert.equal(ctx?.before?.text, "It’s been a long road.");
   assert.equal(ctx?.after?.text, "Nobody saw this coming.");
+});
+
+test("speakerOfQuote: finds who said a quote by its words", () => {
+  const reporter = turn("How did the kids handle the pressure tonight?", "A", 0);
+  assert.equal(speakerOfQuote("The kids never quit on each other tonight.", 3, [reporter, { ...coach, speaker: "B", start: 20_000, end: 40_000 }]), "B");
+  assert.equal(speakerOfQuote("How did the kids handle the pressure tonight?", 0, [reporter, coach]), "A");
+});
+
+test("speakerOfQuote: the same words in two turns go to the turn holding the start time", () => {
+  const first = { ...turn("I think so.", "A", 0), start: 0, end: 3000 };
+  const second = { ...turn("I think so.", "B", 50), start: 50_000, end: 53_000 };
+  assert.equal(speakerOfQuote("I think so.", 51, [first, second]), "B");
+  assert.equal(speakerOfQuote("I think so.", 1, [first, second]), "A");
+  // A start time inside neither turn picks the nearest one.
+  assert.equal(speakerOfQuote("I think so.", 45, [first, second]), "B");
+});
+
+test("speakerOfQuote: falls back to the turn holding the time, and gives null when nothing fits", () => {
+  const t = { ...turn("Totally different words here.", "B", 10), start: 10_000, end: 14_000 };
+  assert.equal(speakerOfQuote("Words that are not there at all", 11, [t]), "B");
+  assert.equal(speakerOfQuote("Words that are not there at all", 99, [t]), null);
+  assert.equal(speakerOfQuote("anything", 1, []), null);
 });

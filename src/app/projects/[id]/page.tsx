@@ -6,9 +6,10 @@ import { PhotoPreview } from "@/components/photo-preview";
 import { AssetStatusPoller } from "@/components/asset-status-poller";
 import { TranscriptView } from "@/components/transcript-view";
 import { QuotesView } from "@/components/quotes-view";
-import { SocialPostsView } from "@/components/social-posts-view";
+import { AssetPanels } from "@/components/asset-panels";
 import { WritePostsButton } from "@/components/write-posts-button";
 import { quotesNeedingPosts } from "@/lib/ai/post-coverage";
+import { asUtterances, speakersIn } from "@/lib/transcript-format";
 import { ProjectDetailsForm } from "@/components/project-details-form";
 import { TagBadges } from "@/components/tag-badges";
 import { ShareFileButton } from "@/components/share-file-button";
@@ -170,16 +171,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       {held ? "Saved, not transcribed" : stale ? "Upload didn't finish" : (STATUS_LABEL[asset.status] ?? asset.status)}
                     </span>
                   </div>
-                  <div className="flex items-center">
-                    {asset.status === "READY" && (
-                      <ExportTextButton
-                        href={`/api/assets/${asset.id}/export`}
-                        label="Export text"
-                        title={`${project.name} — transcript and quotes`}
-                      />
-                    )}
-                    {asset.sourceFile && <ShareFileButton assetId={asset.id} driveFileId={asset.sourceFile} label={shareLabel(asset.type, isPhoto)} />}
-                  </div>
                 </div>
                 <p className="text-xs text-muted">
                   {asset.sourceFile ? (
@@ -198,6 +189,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     "Drive file: —"
                   )}
                 </p>
+                {(asset.status === "READY" || asset.sourceFile) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {asset.status === "READY" && (
+                      <ExportTextButton
+                        href={`/api/assets/${asset.id}/export`}
+                        label="Export text"
+                        title={`${project.name} — transcript and quotes`}
+                      />
+                    )}
+                    {asset.sourceFile && <ShareFileButton assetId={asset.id} driveFileId={asset.sourceFile} label={shareLabel(asset.type, isPhoto)} />}
+                  </div>
+                )}
                 <p className="text-xs text-muted">
                   Uploaded <LocalTime iso={asset.uploadedAt.toISOString()} />
                   {/* No separate error time is stored; for a failed recording the last processing start is the nearest thing. */}
@@ -243,29 +246,60 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 {asset.status === "READY" && asset.errorMessage && (
                   <p className="mt-2 rounded-2xl bg-surface-2 px-3 py-2 text-xs leading-5 text-butter">{asset.errorMessage}</p>
                 )}
-                {asset.transcript && (
-                  <TranscriptView
-                    text={asset.transcript.text}
-                    segments={asset.transcript.segments}
-                    collapsible={asset.type === "AUDIO" || asset.type === "VIDEO"}
-                    assetId={asset.type === "AUDIO" || asset.type === "VIDEO" ? asset.id : undefined}
-                    speakerNames={asset.speakerNames}
-                    rerun={
-                      canTranscribe && asset.status === "READY" && asset.transcript.text.trim().length > 0 ? (
-                        <RerunTranscript
-                          assetId={asset.id}
-                          typicalMinutes={typicalSeconds === null ? null : Math.max(1, Math.ceil(typicalSeconds / 60))}
-                        />
-                      ) : undefined
-                    }
-                  />
-                )}
-                <QuotesView quotes={asset.flaggedQuotes} segments={asset.transcript?.segments} />
-                {(asset.status === "READY" || asset.status === "ERROR") && asset.transcript && (() => {
+                {asset.transcript && (() => {
+                  const isRecording = asset.type === "AUDIO" || asset.type === "VIDEO";
+                  const utterances = asUtterances(asset.transcript.segments);
+                  const hasSpeech = asset.transcript.text.trim().length > 0 || utterances.length > 0;
+                  const transcriptView = (
+                    <TranscriptView
+                      text={asset.transcript.text}
+                      segments={asset.transcript.segments}
+                      assetId={isRecording ? asset.id : undefined}
+                      speakerNames={asset.speakerNames}
+                      rerun={
+                        canTranscribe && asset.status === "READY" && asset.transcript.text.trim().length > 0 ? (
+                          <RerunTranscript
+                            assetId={asset.id}
+                            typicalMinutes={typicalSeconds === null ? null : Math.max(1, Math.ceil(typicalSeconds / 60))}
+                          />
+                        ) : undefined
+                      }
+                    />
+                  );
+                  // A note's text IS its content, and a recording with no speech has only a message: neither needs the boxes.
+                  if (!isRecording || !hasSpeech) return transcriptView;
+
+                  const speakerCount = speakersIn(utterances).length;
                   const missing = quotesNeedingPosts(asset.flaggedQuotes, asset.socialPosts).length;
-                  return missing > 0 ? <WritePostsButton assetId={asset.id} missing={missing} /> : null;
+                  const quoteCount = asset.flaggedQuotes.length;
+                  const withDrafts = asset.flaggedQuotes.filter((q) => asset.socialPosts.some((p) => p.quoteId === q.id)).length;
+                  return (
+                    <AssetPanels
+                      transcript={transcriptView}
+                      transcriptHint={
+                        speakerCount > 0
+                          ? `${speakerCount} ${speakerCount === 1 ? "speaker" : "speakers"} · names, copy, captions`
+                          : "Read, copy, captions"
+                      }
+                      quotes={
+                        quoteCount > 0 ? (
+                          <>
+                            <QuotesView
+                              quotes={asset.flaggedQuotes}
+                              segments={asset.transcript.segments}
+                              speakerNames={asset.speakerNames}
+                              posts={asset.socialPosts}
+                            />
+                            {(asset.status === "READY" || asset.status === "ERROR") && missing > 0 && (
+                              <WritePostsButton assetId={asset.id} missing={missing} />
+                            )}
+                          </>
+                        ) : null
+                      }
+                      quotesHint={`${quoteCount} ${quoteCount === 1 ? "moment" : "moments"} · ${withDrafts} with social posts`}
+                    />
+                  );
                 })()}
-                <SocialPostsView posts={asset.socialPosts} />
               </MediaScope>
             </li>
           );

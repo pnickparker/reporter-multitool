@@ -49,6 +49,10 @@ body {
   .btn-ghost {
     @apply inline-flex min-h-11 items-center justify-center px-4 text-sm font-medium text-muted hover:text-ink;
   }
+  /* The small rounded buttons for copy, share and export: full thumb size on touch screens, slimmer with a mouse. */
+  .tile-btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full bg-line px-5 text-sm font-medium text-ink hover:brightness-125 disabled:opacity-50 pointer-fine:min-h-8 pointer-fine:px-4 pointer-fine:text-[13px];
+  }
   .link-action {
     @apply inline-flex min-h-11 items-center px-2 text-sm font-semibold hover:underline disabled:opacity-50;
   }

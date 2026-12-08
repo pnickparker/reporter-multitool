@@ -41,7 +41,7 @@ That protects against *wrong words*. It can't judge **context or fairness**, or 
 The AI picks lines it judges quotable and scores them. It's a suggestion. A quiet interview may have few strong quotes; that's the interview, not a bug.
 
 **The speaker labels are wrong. What do I do?**
-Tap **Re-run…** under the transcript and choose how many people were talking, or tap a speaker's name to rename them. Both are meant to be quick.
+Open the **Transcript** box under your recording, then tap **Re-run…** and choose how many people were talking, or tap a speaker's name to rename them. Both are meant to be quick.
 
 **Can I edit the transcript?**
 Not yet. You can rename speakers and re-run. (Tell us if editing matters to you.)
@@ -67,7 +67,7 @@ These are vendor statements as of October 2026 and can change. We'll update this
 Yes — a recording or a whole project, from its page. That removes the recording, transcript, quotes and posts from the app.
 
 **Can I take my work with me?**
-Yes. **Share** sends you the original files; **Export text** gives you the transcript, quotes and posts. Your originals sit in the Drive folder the app created.
+Yes. **Share** sends you the original files; **Export text** gives you a plain text file (.txt) with the transcript, quotes and posts, and **Captions (.srt)** gives video editors a timed caption file. Your originals sit in the Drive folder the app created.
 
 **Could I use my own storage?**
 We're exploring letting a newsroom keep recordings in its own cloud storage. It's not available yet. If this matters to you, tell us — it shapes what we build.

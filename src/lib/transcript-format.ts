@@ -97,3 +97,11 @@ export function speakersIn(utterances: Utterance[]): string[] {
   return seen;
 }
 
+
+/**
+ * Whether quotes should carry a speaker label: when more than one person speaks, or the reporter has named the
+ * speaker. With one unnamed speaker, "Speaker A" on every quote would only be clutter.
+ */
+export function showQuoteSpeakers(utterances: Utterance[], names: Record<string, string>): boolean {
+  return speakersIn(utterances).length > 1 || Object.keys(names).length > 0;
+}

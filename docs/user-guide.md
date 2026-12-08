@@ -69,8 +69,8 @@ Typical times: a short clip usually takes a minute or two; a long interview can 
 ## 5. Check and fix the transcript
 
 - **Speaker labels are a best guess.** Look at them before you publish anything.
-- **Give a speaker a real name:** under the transcript, tap "Speaker A" and type "Coach Smith". The name shows in the transcript and in exported text.
-- **Labels look wrong?** Tap **Re-run…** under the transcript and choose how many people were talking (2 is a good default for a one-on-one interview). Re-running replaces the transcript, quotes and posts. If it can't finish, your earlier ones are kept.
+- **Give a speaker a real name:** open the **Transcript** box under your recording, tap "Speaker A" and type "Coach Smith". The name shows in the transcript, on each top quote and in exported text.
+- **Labels look wrong?** In the **Transcript** box, tap **Re-run…** and choose how many people were talking (2 is a good default for a one-on-one interview). Re-running replaces the transcript, quotes and posts. If it can't finish, your earlier ones are kept.
 - Transcripts can have errors — names, numbers and unusual words especially. **Check anything you will quote against the audio.**
 
 ## 6. Best quotes
@@ -87,13 +87,19 @@ How the quote check works, so you can trust the labels:
 
 ## 7. Social post drafts
 
-Drafts are written in AP style from the strongest quotes. If a draft shows **"Check before posting: some wording in quotation marks isn't in the transcript word for word,"** fix the quote or the wording before you publish. Always read a draft as if you wrote it — it goes out under your name.
+Each quote that scored 70 or higher has social posts written for it: open the **Top quotes** box, then tap **See social posts**, the tile beside **Copy** on the quote. Each draft is labelled with its platform and the time of the quote it came from. Drafts are written in AP style from the strongest quotes. If a draft shows **"Check before posting: some wording in quotation marks isn't in the transcript word for word,"** fix the quote or the wording before you publish. Always read a draft as if you wrote it — it goes out under your name.
 
 ## 8. Get your work out
 
 - **Share video / photo / audio** — sends you the original file to any app (messages, email, Drive). Very large videos can't use Share; use **Open in Drive** instead.
-- **Export text** — the transcript, best quotes and posts as text you can paste or send.
-- **Export whole project** — everything in a project together.
+Under each recording, two boxes keep the page short: **Transcript** (speaker names, Re-run, Copy and Captions) and **Top quotes** (the quotes and their social posts). Tap one to open it; tap it again to close it.
+
+Four buttons get your work out, and each does a different job:
+
+- **Copy** (in the Transcript box) — puts the transcript on your clipboard, with the speaker names you gave, to paste into a story or an email.
+- **Export text** — a plain text file (.txt) of everything for one recording: transcript, top quotes with who said them and when, and the post drafts. Use it to hand work to an editor or keep a record. It has no formatting marks, so it pastes cleanly into Word, email or Notes.
+- **Captions (.srt)** (in the Transcript box) — a timed caption file for video. Premiere, CapCut, Final Cut and YouTube can import it to put captions on a video. A text file can't do this, because it has no start and end time for each line.
+- **Export whole project** — the same text file for everything in a project together.
 - Your original files are stored in the Google Drive folder the app created. They're yours; the app doesn't hide them.
 
 ## 9. Delete something
