@@ -28,6 +28,8 @@ On the Home screen you have three ways to bring something in.
 
 **For an interview, record audio with your phone's own voice recorder app, then Upload it.** That's the most reliable way to record a long conversation. The in-app camera is best for quick photos and video.
 
+**On a computer, you can drag files onto the page** or pick several at once with **Upload**. They go up one at a time, and the screen shows "File 2 of 3". Several files dropped on Home go into one new project. Dropped on a project, they're added to that project. On a phone, Upload still takes one file at a time.
+
 **Camera clips can stop at about 10 minutes.** On an iPhone, a video recorded through the big circle ends by itself at roughly 10 minutes and goes straight to the upload screen. That's the phone's limit, not an error, and nothing is lost: the clip is saved in full. Start a new clip to keep going. For a long interview, use your phone's own camera or voice recorder (which have no such cap), then **Upload** the file.
 
 **Know this about the camera:** pictures and video taken through the big circle go to the app, **not** to your phone's Photos. The app keeps a copy on your phone until the upload finishes. If you want one in Photos too, use **Save to phone** (see below).

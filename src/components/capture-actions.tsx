@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { resolveMimeType, saveNote, uploadFile, type UploadSession } from "@/lib/client/upload";
 import { listPending, removePending, savePending, saveSession } from "@/lib/client/pending-store";
@@ -32,6 +32,20 @@ const CAMERA_AWAKE_MAX_MS = 20 * 60 * 1000;
 
 /** Longest to wait for the phone to store the backup copy before uploading anyway — a stuck write must not block the news. */
 const BACKUP_WAIT_MS = 30_000;
+
+const QUICK_CAPTURE_ENDPOINT = "/api/quick-capture";
+
+/** Same kinds of file the Upload picker offers; anything else dropped on the page is skipped with a note. */
+function isUploadable(file: File): boolean {
+  const mime = resolveMimeType(file);
+  return /^(video|audio|image)\//.test(mime) || mime === "application/pdf";
+}
+
+const noSubscription = () => () => {};
+
+function dragHasFiles(e: DragEvent): boolean {
+  return e.dataTransfer?.types.includes("Files") ?? false;
+}
 
 function CameraIcon({ size = 20 }: { size?: number }) {
   return (
@@ -105,6 +119,18 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
   const sessionsRef = useRef(new Map<string, UploadSession>());
   // Holds the screen on while the camera is open, so the phone's auto-lock can't stop a recording mid-clip.
   const cameraAwakeRef = useRef<{ release: () => void; timer: ReturnType<typeof setTimeout> } | null>(null);
+  // Files picked or dropped together go up one at a time, so each keeps the backup-and-resume guarantees.
+  const queueRef = useRef<File[]>([]);
+  const drainingRef = useRef(false);
+  const [batch, setBatch] = useState<{ index: number; total: number } | null>(null);
+  const [draggingFiles, setDraggingFiles] = useState(false);
+  const [skippedNote, setSkippedNote] = useState<string | null>(null);
+  // Picking several files at once is offered on computers only: on a phone each one is also copied into its storage.
+  const isComputer = useSyncExternalStore(
+    noSubscription,
+    () => window.matchMedia("(pointer: fine)").matches,
+    () => false,
+  );
 
   function releaseCameraAwake() {
     const held = cameraAwakeRef.current;
@@ -161,16 +187,15 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
   }, [busy]);
 
   function afterSuccess(projectId: string, destination: string) {
-    if (goToProject || destination === "/api/quick-capture") {
+    if (goToProject || destination === QUICK_CAPTURE_ENDPOINT) {
       router.push(`/projects/${projectId}`);
     } else {
       router.refresh();
     }
   }
 
-  /** Uploads one waiting recording; on failure it stays in the list with the reason. */
-  async function upload(item: WaitingRecording) {
-    setBusy(true);
+  /** Uploads one waiting recording; on failure it stays in the list with the reason and this returns null. */
+  async function upload(item: WaitingRecording): Promise<{ projectId: string; endpoint: string } | null> {
     setActiveId(item.id);
     setError(null);
     setWaiting((all) => all.map((w) => (w.id === item.id ? { ...w, error: null } : w)));
@@ -191,42 +216,129 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
       if (item.backedUp) await removePending(item.id);
       sessionsRef.current.delete(item.id);
       setWaiting((all) => all.filter((w) => w.id !== item.id));
-      // Cleared only after success: resetting an input early can invalidate the picked file on some phones.
-      if (cameraRef.current) cameraRef.current.value = "";
-      if (uploadRef.current) uploadRef.current.value = "";
       // landedAt differs from item.endpoint when the original project was deleted and the recording went to a new one — open that one.
-      afterSuccess(projectId, landedAt);
+      return { projectId, endpoint: landedAt };
     } catch (err) {
       const message = err instanceof Error ? err.message : "Upload failed";
       setWaiting((all) => all.map((w) => (w.id === item.id ? { ...w, error: message } : w)));
+      return null;
     } finally {
       letScreenSleep();
-      setBusy(false);
       setActiveId(null);
       setProgress(null);
     }
   }
 
-  async function startFile(file: File) {
+  async function resume(item: WaitingRecording) {
     setBusy(true);
-    setError(null);
-    setProgress("Saving a copy on this phone…");
+    const landed = await upload(item);
+    setBusy(false);
+    if (landed) afterSuccess(landed.projectId, landed.endpoint);
+  }
+
+  async function backUp(file: File, target: string): Promise<WaitingRecording> {
+    setProgress(`Saving a copy on this ${isComputer ? "computer" : "phone"}…`);
     const saved = await Promise.race([
-      savePending(file, endpoint),
+      savePending(file, target),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), BACKUP_WAIT_MS)),
     ]);
     const item: WaitingRecording = saved
-      ? { id: saved.id, file, endpoint, session: null, backedUp: true, error: null }
-      : { id: crypto.randomUUID(), file, endpoint, session: null, backedUp: false, error: null };
+      ? { id: saved.id, file, endpoint: target, session: null, backedUp: true, error: null }
+      : { id: crypto.randomUUID(), file, endpoint: target, session: null, backedUp: false, error: null };
     setWaiting((all) => [...all, item]);
-    await upload(item);
+    return item;
+  }
+
+  /** Works through the queue one file at a time; files added meanwhile join the end. Opens or refreshes the project once, at the end. */
+  async function drainQueue() {
+    drainingRef.current = true;
+    setBusy(true);
+    setError(null);
+    let target = endpoint;
+    let landed: { projectId: string; endpoint: string } | null = null;
+    let index = 0;
+    while (queueRef.current.length > 0) {
+      const file = queueRef.current.shift()!;
+      index += 1;
+      const total = index + queueRef.current.length;
+      setBatch(total > 1 ? { index, total } : null);
+      const item = await backUp(file, target);
+      const result = await upload(item);
+      if (result) landed = result;
+      // From Home, the first file makes the project and the rest of the batch join it, rather than one project each.
+      const projectId = result?.projectId ?? sessionsRef.current.get(item.id)?.projectId;
+      if (projectId && target === QUICK_CAPTURE_ENDPOINT) target = `/api/projects/${projectId}/assets`;
+    }
+    // Cleared only after the whole batch: resetting an input early can invalidate the picked file on some phones.
+    if (cameraRef.current) cameraRef.current.value = "";
+    if (uploadRef.current) uploadRef.current.value = "";
+    drainingRef.current = false;
+    setBatch(null);
+    setBusy(false);
+    if (landed) afterSuccess(landed.projectId, landed.endpoint);
+  }
+
+  function addFiles(files: File[]) {
+    const usable = files.filter(isUploadable);
+    const skipped = files.filter((f) => !isUploadable(f));
+    setSkippedNote(
+      skipped.length > 0
+        ? `Skipped ${skipped.map((f) => f.name || "a folder").join(", ")}: only recordings, photos and PDFs can be added.`
+        : null,
+    );
+    if (usable.length === 0) return;
+    queueRef.current.push(...usable);
+    if (drainingRef.current) {
+      setBatch((current) => ({ index: current?.index ?? 1, total: (current?.total ?? 1) + usable.length }));
+      return;
+    }
+    void drainQueue();
   }
 
   function onFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) void startFile(file);
+    const files = Array.from(e.target.files ?? []);
+    if (files.length > 0) addFiles(files);
     else releaseCameraAwake();
   }
+
+  const onDroppedFiles = useEffectEvent((files: File[]) => addFiles(files));
+
+  // The whole window is the drop target, so a file let go anywhere on the page is caught instead of the browser opening it.
+  useEffect(() => {
+    let depth = 0;
+    const onEnter = (e: DragEvent) => {
+      if (!dragHasFiles(e)) return;
+      depth += 1;
+      setDraggingFiles(true);
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!dragHasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDraggingFiles(false);
+    };
+    const onOver = (e: DragEvent) => {
+      if (!dragHasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!dragHasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDraggingFiles(false);
+      onDroppedFiles(Array.from(e.dataTransfer?.files ?? []));
+    };
+    window.addEventListener("dragenter", onEnter);
+    window.addEventListener("dragleave", onLeave);
+    window.addEventListener("dragover", onOver);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onEnter);
+      window.removeEventListener("dragleave", onLeave);
+      window.removeEventListener("dragover", onOver);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, []);
 
   async function onSaveNote() {
     if (noteText.trim().length === 0) {
@@ -258,6 +370,7 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
   }
 
   const hero = layout === "hero";
+  const device = isComputer ? "computer" : "phone";
 
   const inputs = (
     <>
@@ -275,6 +388,7 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
         ref={uploadRef}
         type="file"
         accept="video/*,audio/*,image/*,application/pdf,.mp3,.m4a,.wav,.aac,.aif,.aiff,.flac,.ogg,.opus,.amr,.caf"
+        multiple={isComputer}
         onChange={onFile}
         className="sr-only"
         tabIndex={-1}
@@ -292,13 +406,31 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
     >
       <div className="flex items-center gap-2.5 font-medium">
         <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-mint" />
+        {batch && `File ${batch.index} of ${batch.total} · `}
         {progress ?? "Saving…"}
       </div>
+      {activeItem && batch && <p className={`mt-0.5 break-all text-xs ${hero ? "text-violet-100" : "text-muted"}`}>{activeItem.file.name}</p>}
       <p className={`mt-1 text-xs ${hero ? "text-violet-100" : "text-muted"}`}>
         {activeItem?.backedUp
-          ? "A copy is kept on this phone until it's safely uploaded. Keep this screen open."
+          ? `A copy is kept on this ${device} until it's safely uploaded. Keep this screen open.`
           : "Keep this screen open until it finishes."}
       </p>
+    </div>
+  );
+
+  const dropOverlay = draggingFiles && (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-3 z-50 flex items-center justify-center rounded-[28px] border-4 border-dashed border-violet bg-violet/15 backdrop-blur-sm"
+    >
+      <div className="rounded-3xl bg-violet px-6 py-4 text-center text-white shadow-lg">
+        <p className="font-display text-xl font-extrabold">Drop to upload</p>
+        <p className="mt-1 text-sm text-violet-100">
+          {endpoint === QUICK_CAPTURE_ENDPOINT
+            ? "Several files go into one new project, one at a time."
+            : "Added to this project, one at a time."}
+        </p>
+      </div>
     </div>
   );
 
@@ -329,11 +461,11 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
         {w.error && <p className={`mt-2 ${hero ? "text-white" : "text-danger"}`}>{w.error}</p>}
         <p className={`mt-2 text-xs ${hero ? "text-violet-100" : "text-muted"}`}>
           {w.backedUp
-            ? "It's safe: a copy is kept on this phone. Resume whenever you have a signal."
-            : "No backup copy could be kept on this phone, so stay on this page — or save a copy to your phone now."}
+            ? `It's safe: a copy is kept on this ${device}. Resume whenever you have a signal.`
+            : `No backup copy could be kept on this ${device}, so stay on this page — or save a copy to your ${device} now.`}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button type="button" disabled={busy} onClick={() => void upload(w)} className={primaryButton}>
+          <button type="button" disabled={busy} onClick={() => void resume(w)} className={primaryButton}>
             {w.error ? "Try again" : "Resume upload"}
           </button>
           <button type="button" onClick={() => saveCopyToPhone(w.file)} className={secondaryButton}>
@@ -384,14 +516,17 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
       </div>
     ) : null;
 
-  const errorLine = error && (
-    <p className={`mt-3 text-sm ${hero ? "rounded-2xl bg-black/25 px-3 py-2 text-white" : "text-danger"}`}>{error}</p>
+  const errorLine = (error || skippedNote) && (
+    <p className={`mt-3 text-sm ${hero ? "rounded-2xl bg-black/25 px-3 py-2 text-white" : "text-danger"}`}>
+      {[error, skippedNote].filter(Boolean).join(" ")}
+    </p>
   );
 
   if (hero) {
     return (
       <section className="mt-5 rounded-[28px] bg-violet p-5 text-white">
         {inputs}
+        {dropOverlay}
         <div className="flex items-center justify-between gap-4">
           <div>
             <h3 className="font-display text-xl font-extrabold">Start capturing</h3>
@@ -431,8 +566,9 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
         )}
         {!busy && (
           <p className="mt-2.5 text-xs leading-4 text-violet-100">
-            Camera clips can stop at about 10 minutes. For longer recordings, use your device&apos;s native camera or
-            recorder, then tap Upload.
+            {isComputer
+              ? "On a computer you can also drag files onto this page. Several at once become one project."
+              : "Camera clips can stop at about 10 minutes. For longer recordings, use your device's native camera or recorder, then tap Upload."}
           </p>
         )}
         {notePanel}
@@ -444,6 +580,7 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
   return (
     <section className="rounded-3xl bg-surface p-4">
       {inputs}
+      {dropOverlay}
       <h3 className="font-display text-lg font-extrabold">Add to this project</h3>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
@@ -463,8 +600,9 @@ export function CaptureActions({ endpoint, goToProject = false, layout, initialN
         </button>
       </div>
       <p className="mt-2 text-xs text-muted">
-        Upload takes a recording, photo, or PDF already on your phone. Camera clips can stop at about 10 minutes. For
-        longer recordings, use your device&apos;s native camera or recorder, then upload it here.
+        {isComputer
+          ? "Upload takes recordings, photos, or PDFs from this computer, several at once if you like. You can also drag files onto this page."
+          : "Upload takes a recording, photo, or PDF already on your phone. Camera clips can stop at about 10 minutes. For longer recordings, use your device's native camera or recorder, then upload it here."}
       </p>
       {progressPanel}
       {waitingList}
