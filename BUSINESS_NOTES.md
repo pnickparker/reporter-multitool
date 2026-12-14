@@ -467,6 +467,39 @@ Nick asked what split of freelancers / newsrooms / high schools / universities i
 3. **Schools lose money on time at these prices.** That's fine as a deliberate investment (pipeline, references, proof for a buyer), but cap it: one or two pilots, not five.
 4. **Freelancers only can't work** at $144 a year: 146 by cash and 1,300+ counting time. They belong in the mix for growth and word of mouth.
 
+## The prospect test: the cheapest real evidence (drafted 2026-12-14)
+
+Step 4 of the revenue due diligence. Research has done what it can; **the open question is whether people will commit**. This is a plan for Nick to approve; nothing has been sent.
+
+**Ground rule:** the LLC, insurance and customer paperwork come before the first dollar (see "Entity decision" and "Exit thinking"). So this round asks for a **written commitment**, not a payment: *"Yes, I'll pay $X from [month] when paid accounts open."* A commitment with a price and a start month is far stronger evidence than "sounds reasonable," and it doesn't break the ground rule.
+
+### Who, and the one yes that counts
+| Prospect | The ask | Counts as a yes |
+|---|---|---|
+| **Cody and Michael** (freelancers, current testers) | A founding-member commitment at an annual founding price (for example $100 for the first year) | A written yes with the price, by text or email |
+| **The two friends at the small digital paper** | A paid pilot at the newsroom price, starting when accounts open (a month or two free first is fine) | A named start month and price, from whoever approves spending |
+| **The editor over Chicago-area suburban papers** | A discovery call, **not a sale** (accounts don't exist yet). Learn what a group would need | A named next step: a second call, a pilot paper, or their requirements in writing |
+| **One university department** (not on Nick's beat) | A free pilot in one course, spring or fall 2027 | An instructor and a course named |
+| *(Hold: the high schools Nick covers. Settle the conflict-of-interest question and real accounts first.)* | | |
+
+### What to ask (short; the full list is in "Questions to ASK people")
+1. What do you do today with an interview recording, step by step? What does it cost you, in money and time?
+2. (After a 5-minute demo on one of *their* recordings, if they'll share one.) What would you use first? What's missing?
+3. **"Would you pay $X a month for this over what you use now (Otter, ChatGPT, nothing)? Why or why not?"**
+4. The four price questions: too cheap to trust, a bargain, getting expensive, too expensive.
+5. What would make you cancel? Who else should I talk to?
+Write down their words, not a summary. Their objections are the product roadmap.
+
+### Pass marks, set now, before any calls, so the results can't be talked around
+Reviewed on **Friday, Jan. 22, 2027** (the end of the planned test round):
+- **Go** (start the paid-product build: accounts, LLC, insurance, terms): **both freelancers commit, and at least one newsroom commits** to a price of $59 a month or more, **and** the Chicago call or the university gives a named next step.
+- **Test more** (keep testers free; talk to 3–5 more newsrooms through LION or the Missouri Press Association before building): one freelancer and no newsroom commit, but objections are fixable ("needs X," "too expensive at $79 but yes at $49").
+- **Stop or rethink:** no newsroom commits and the reason is "Otter plus ChatGPT is good enough." That would mean the trust pitch (word-for-word quotes, attribution) doesn't sell on its own. Keep the tool for Link 2 and Nick's own work.
+
+### Alongside (no prospect needed)
+- **Log support time** spent on Cody and Michael from now on, to replace the placeholders in "Do the numbers work?".
+- **One insurance quote** (bundled tech E&O plus cyber) in January. It is the biggest unknown cost.
+
 ## Product focus — what we are and aren't building (Nick, 2026-10-14; draft wording, edit freely)
 
 **The mission:** not a Swiss Army knife. A tool that does a few things right for one specific user — the working reporter — and works well *with* the other tools they already use. Nick's own first reaction to a feature idea was "yeah, let's add more fun tech toys!"; the reset came from asking what the tool is for. It also sharpens the pitch: *bring us whatever you recorded, with whatever you recorded it on, and we turn it into a transcript, ranked quotes and ready-to-use posts — safely.*
