@@ -4,6 +4,18 @@ Decided in conversation on 2026-09-15, building on `REPORTER_MULTITOOL_BRIEF.md`
 
 **See also: "Reporter Multi-Tool: Product Plan"** — a fuller vision/workflow doc Nick built on claude.ai (not in this repo by design; saved as PDF to `~/Library/Mobile Documents/com~apple~CloudDocs/01_Multitool/`). It's the source of truth for the *why* behind v1 scope and the locked build order below; this file stays the technical build log.
 
+## Update 2026-12-14: delete a finished file from a project — branch `delete-finished-file`, NOT merged
+
+From Nick's Dec. 10 idea (`idea-mt-delete-files-1210`): the multiple upload works great, but a file that needed fixing and replacing couldn't be removed. Until now only an unfinished upload (`UPLOADING`) could be cleared; a finished file could go only with its whole project.
+- **Button:** "Delete this file" under each finished or failed file on the project page (`src/components/delete-file-button.tsx`), with a confirmation that says the transcript, best moments and social posts are removed and the original recording stays in Drive. Shown only to people who may use it.
+- **Who:** the person who started the project, or Nick. The same rule as deleting a project (`canDeleteProject`). Someone else gets a 403 from the route even by calling it directly. An unfinished upload keeps its old rule (anyone who can open the project may clear it).
+- **Not while processing:** a file that is transcribing or generating is refused with "wait until it finishes" (409). One stuck in processing past the 12-minute limit (`isStuckProcessing`) can be deleted.
+- **What goes:** the file's row, transcript, quotes and posts, in one transaction (`src/app/api/assets/[id]/route.ts`). **What stays:** the recording in Drive, and the cost log (`UsageRecord` deliberately has no link to Asset, so spending totals stay accurate). No database change.
+- **Last file:** the project stays, empty. Only an auto-named "Quick Capture" project still removes itself when emptied.
+- **Rules in one place:** `src/lib/assets/delete-rules.ts` (`deleteVerdict`), 8 tests in `delete-rules.test.ts`. 54 tests pass; type check and lint on the changed files are clean.
+- **Checked against the real database** with a labelled test project and two finished files (script run once, every test row removed by exact id): the deleted file's transcript, quotes and posts (with and without a quote) were gone; the other file and its transcript, quote and 2 posts survived; the cost-log row stayed; the project stayed.
+- **Not yet checked:** the button and confirmation on a real screen (preview), the 403 as a non-owner through the browser, phone widths.
+
 ## Update 2026-12-08 (evening): speaker names in new post drafts — branch `speaker-names-in-posts`
 
 Item 5, second half of `idea-mt-post-organization`. Nick's call: **an unnamed speaker keeps the old wording** ("the senior sprinter"), not a visible blank.
