@@ -239,6 +239,234 @@ Nick wants the app to handle podcast-length interviews (40+ minutes and up). He'
 
 **Honest status (2026-10-13):** works within limits. About 40 minutes of 1080p video, ~25 minutes of 4K phone video and ~1.5 hours of audio process automatically (a 101-minute podcast took under 3 minutes); larger recordings are saved with a clear note and can be tried with **Transcribe now**. Beyond that — recordings that never fit in five minutes, or multi-gigabyte files — still needs the background-transcription and faster-storage work described in V1_SCOPE.md ("Goal: long-form recordings"). Don't promise numbers to anyone beyond what has been measured.
 
+## Market and competitor scan (2026-12-14)
+
+Step 1 of the revenue due diligence Nick asked for on Dec. 14 ("do the proper due diligence before deciding whether this can make money"). The other steps, not yet done: (2) who would pay and how much, (3) whether the numbers work, (4) the cheapest real test with prospects. **Prices below come mostly from third-party review sites, some written by competitors (Sonix, Castmagic); none were checked on the vendors' own pages. Confirm before quoting them to anyone.**
+
+### The landscape, in four groups
+
+| Group | Examples | Rough price | What it means for us |
+|---|---|---|---|
+| **Free or cheap transcription** | iPhone Voice Memos (free since iOS 18, on the phone, **no speaker labels**), Google Pinpoint (free for verified journalists, "good enough"), Otter (free 300 min/mo; Pro about $8–17/user/mo), Typist (about $17/mo), Premiere's own speech-to-text | $0–17/mo | Transcription is a commodity. Confirms the October note: **don't compete on transcription.** |
+| **Journalism transcription, premium** | Trint | about $80–100 per seat per month, no free plan | Newsrooms do pay for a journalism-flavoured transcript tool, at a high per-seat price. Trint's AI quote/story features were **not checked** (no results); a gap to close. |
+| **Creator repurposing: recording → posts and clips** | Castmagic (about $19–79/mo), Descript (about $16–50/seat/mo; has an AI social-post writer and Underlord clips), Riverside Magic Clips (free–$24/mo), Podsqueeze (about $9/mo), Opus Clip | $9–79/mo | **The closest overlap.** "Upload a recording, get social posts" exists and is cheap. Built for podcasters and marketers, not reporters: no verbatim-quote guarantee, no attribution rules, no AP style. |
+| **Newsroom-specific AI** | Public meetings: LocalLens, SeeGov (third-party listing $0–129/mo, nonprofit), Civic Sunlight, Hamlet, CT Mirror's LegiTalk. Broadcast clipping: Amagi Newspulse, OpenClip | varies; often grant-backed or nonprofit | The newsroom AI money and attention is going to **public meetings** and **TV clipping**, not to a reporter's own interviews. "Rundown Clipper" (from the Journalist's Toolbox list) wasn't found; Amagi Newspulse and OpenClip are the nearest matches. |
+
+**The real competitor is the do-it-yourself stack.** A 2026 small-newsroom guide describes Otter (or Voice Memos) + ChatGPT or Claude + a scheduler like Buffer. Free or nearly so, and reporters already know it. Any pitch has to beat "I paste my transcript into ChatGPT."
+
+### Are we chasing a product that already exists?
+
+**Partly.** Every piece exists on its own, cheaply. **The combination for a working reporter did not show up in this scan**: a recording from any device → a transcript with speakers → ranked quotes that are **guaranteed word-for-word** (the misquote safeguard drops any quote that isn't real transcript wording from one speaker) → posts that name the speaker correctly → recordings kept in the reporter's own Drive. Not finding it in a few searches is not proof it doesn't exist.
+
+**What looks defensible:** trust, not features. Verbatim quotes and correct attribution (a creator tool or ChatGPT can misquote a source; for a newsroom that's a correction or a lawsuit), source-safe data handling (own Drive, vendor copies deleted, no-training once AssemblyAI is upgraded), AP style, and "built by a working local newsroom."
+
+**What looks weak:** any of Descript, Otter, Castmagic or Trint could add a "journalist mode"; the DIY stack is free; local newsroom budgets are thin and grant-shaped (LION reports philanthropy has passed advertising as members' most common revenue source); newsroom AI tools spread through grant programs and guides (AJP's *Field Guide: AI for Local Reporting*, partly OpenAI-funded), which is a channel to get into, not a market to buy.
+
+### Price anchors (for step 2)
+Generic transcription $8–30 per user per month; creator repurposing $9–79 per month; Trint $80–100 per seat. Our measured cost is about $0.43–0.47 per hour of recording (see "What it actually costs"), so even $20–30 per reporter per month leaves wide margin on processing; fixed costs and Nick's time are the real question.
+
+### What this changes
+- **The prospect conversations matter more than more research.** The key question to add: *"What do you do today with an interview recording, and would you pay $X a month for this over Otter plus ChatGPT? Why?"*
+- **Check before talking to prospects:** Trint's current AI features; Descript's social-post writer on a real interview (does it misquote?); AJP's field guide listing criteria (a possible channel).
+
+**Sources:** [Sonix on Trint pricing](https://sonix.ai/resources/trint-pricing/), [Castmagic on Otter pricing](https://www.castmagic.io/blog/otter-ai-pricing), [Castmagic pricing](https://castmagic.io/pricing), [Castmagic on Descript pricing](https://www.castmagic.io/blog/descript-pricing), [Descript social post writer](https://www.descript.com/ai/social-post-writer), [Castmagic on Riverside pricing](https://www.castmagic.io/blog/riverside-pricing), [Typist for interviews](https://iamtypist.dev/use-cases/interview-transcription-software), [Media Copilot on Google Pinpoint](https://mediacopilot.ai/google-pinpoint-review-free-transcription-thats-good-enough-for-most-journalists/), [Tom's Guide on Voice Memos transcription](https://www.tomsguide.com/phones/i-tested-the-transcriptions-on-iphone-voice-memos-vs-google-recorder-heres-the-winner), [Nieman Lab on AI and public meetings](https://www.niemanlab.org/2025/03/local-newsrooms-are-using-ai-to-listen-in-on-public-meetings/), [Nieman Lab on AJP's AI field guide](https://www.niemanlab.org/2025/10/the-american-journalism-projects-new-field-guide-vets-ai-vendors-for-local-newsrooms/), [RJI on SeeGov](https://rjionline.org/news/new-tool-combines-ai-human-judgment-to-create-video-highlights-from-public-meetings/), [NewscastStudio on Amagi Newspulse](https://www.newscaststudio.com/2026/04/07/amagi-introduces-newspulse-platform-for-automated-news-content-repurposing/), [OpenClip for news](https://openclip.app/for/news-media), [Journalist's Toolbox: AI for local newsrooms](https://journaliststoolbox.ai/ai-for-local-newsrooms/), [LION: philanthropy overtakes advertising](https://lionpublishers.com/philanthropy-overtakes-advertising-as-most-common-revenue-stream-for-lions/).
+
+## Who would pay, and how much (2026-12-14)
+
+Step 2 of the revenue due diligence. Read against Nick's settled frame (see "Exit thinking" and "Nick's answers"): **recurring revenue from a working, profitable product; a small number of hand-onboarded customers, not open self-signup; a possible later sale (BLOX).** Market counts are from the sources listed; prices are hypotheses for the prospect conversations, **not decisions**.
+
+### The customer groups
+
+| Group | How many (U.S.) | Who decides and pays | What they pay for tools like this today | Fit | Reach for Nick |
+|---|---|---|---|---|---|
+| **1. Independent digital local newsrooms** (like Link 2) | About 695 standalone digital-only local sites (Medill 2025); LION has 575+ members (U.S. and Canada). Median LION newsroom: **6 editorial staff**; median revenue about $138,000 (2024 members) | The founder or publisher, often also a reporter. Quick decision, thin budget; 44% are nonprofits living on grants | Otter, ChatGPT, maybe Descript; $0–30 per person a month | **Best.** "Built by a local newsroom, for local newsrooms" is literally true; they post to social daily | Good: Link 2 is one; LION is the channel |
+| **2. Community newspapers** (mostly weeklies) | 5,419 newspapers left (Medill 2025), 95% for-profit. Missouri Press Association: 203 member papers (99% of the state's weeklies) | Owner-publisher; or a group's head office if owned by a chain or investment firm | Little or nothing; transcription by hand or by phone | Medium. Real interviews, smaller social habit, older workflows; price-sensitive | Good in Missouri through MPA (Nick's planned step 2) |
+| **3. Small groups and chains** (the Chicago-area suburban editor) | Fewer, but one deal covers many papers and reporters | A group editor or executive; may need IT or legal review | Group licences (Otter Business, Trint); budgets exist but go through approval | **The biggest single test.** But needs real accounts and data separation first (the gate in "Before a paying customer") | One warm contact already |
+| **4. Freelancers and individual reporters** (like Cody and Michael) | Large but uncounted | Themselves, out of pocket | **$10–17 a month** (Otter, Rev, Typist) is the anchor | Strong as users and for testimonials; weak as revenue. Low price, high support per dollar, and it pushes toward self-signup, which Nick doesn't want | Easy, through people he knows |
+| **5. Adjacent, outside the reporter focus** | About 13,000 school districts (77% of communication offices have 4 or fewer staff, per an NSPRA survey); athletic and sports information offices; podcasters such as Fredcasts clients | Communications director, with a real budget line | Descript, Castmagic, Canva and similar, $15–80 a month | They interview and post every week and have budgets, **but** it's a different product promise (word-for-word quotes matter less) and outside "Product focus". **Nick's call; noted, not recommended.** | Fredcasts and Link 2 bring natural contacts |
+| **6. The CMS channel (BLOX)** | BLOX says it powers about 2,000 news sites | BLOX itself, as partner or buyer | n/a | BLOX NXT already has an AI writing assistant and an AI-agent connection (MCP) in beta; **no transcription, quotes or social posts were found** in this scan. So: a gap in their product today, and a risk they build it themselves | The COO friendship; see "Exit thinking" |
+
+### How much (a hypothesis to test, not a price list)
+- **Per newsroom, monthly** fits groups 1 and 2 best: one bill, matches hand-onboarding, and small newsrooms prefer predictable costs (see "Pricing shapes", option 1). A starting point to test in conversations: **about $39–79 a month per newsroom**, with a generous monthly allowance of recording hours. For a median LION newsroom (about $138,000 a year) that is 0.3–0.7% of revenue, under what one freelance story costs.
+- **Groups (3):** a custom price per paper or per seat, only after accounts exist.
+- **Individuals (4):** if offered at all, about **$12–19 a month**, at or just above the Otter Pro anchor. Better used as free testers who give testimonials.
+- The price questions are already in "Questions to ASK people"; use all four (too cheap, a bargain, getting expensive, too expensive).
+
+### What this points to
+1. **First paying customers: group 1**, starting with the two friends at the small digital paper. They match Link 2 and need nothing new built beyond what "Before a paying customer" already lists.
+2. **The group deal (3) is the real proof for a buyer** but can't be sold until accounts and data separation exist. Talk to the Chicago-area editor now to learn what they'd need; don't sell yet.
+3. **Freelancers are testers and references, not the revenue base.**
+4. **The market is small but real.** About 700 digital sites plus about 5,400 papers. A handful to a few dozen newsrooms is a realistic side business, consistent with "Market position". It's not venture-scale.
+5. **Step 3 next:** at these prices, how many newsrooms cover the fixed costs, the LLC and insurance, and Nick's support hours.
+
+**Sources:** [Medill, State of Local News 2025](https://localnewsinitiative.northwestern.edu/projects/state-of-local-news/2025/), [Northwestern on LION's sustainability report](https://localnewsinitiative.northwestern.edu/posts/2025/11/12/lion-report-sustainability-business-development/), [LION audit dashboard](https://lionpublishers.com/audit-dashboard/), [LION member revenue](https://www.lionpublishers.com/lion-member-revenue-is-up-as-more-people-directly-support-local-news/), [Missouri Blue Book 2025–2026](https://www.sos.mo.gov/cmsimages/bluebook/2025-2026/9_Information.pdf), [BLOX Digital on Wikipedia](https://en.wikipedia.org/wiki/BLOX_Digital), [BLOX NXT award release](https://www.bloxdigital.com/resources/news/blox-digital-wins-gold-for-ai-activated-cms-transforming-newsroom-work-into-revenue-and-growth/article_551ab311-31a4-45bf-acfb-edc439ee9f08.html), [BLOX on the agentic CMS](https://bloxdigital.com/resources/news/the-rise-of-the-agentic-cms/article_9767881a-a560-4878-8570-8e84cba71afa.html), [freelance transcription prices](https://convertaudiototext.com/blog/transcription-for-freelance-journalists), [NSPRA–SchoolStatus report 2025](https://www.schoolstatus.com/wp-content/uploads/NSPRA-SchoolStatus_StudentVoicesReport2025.pdf), [LMA AI innovation partners](https://localmedia.org/2026/03/ai-innovation-partners/).
+
+## Do the numbers work? (2026-12-14)
+
+Step 3 of the revenue due diligence. Uses the price hypotheses from "Who would pay, and how much" ($39 / $59 / $79 a month per newsroom). **Every outside price is from web search, mostly brokers and vendors; none is a quote. Not tax, legal or financial advice: confirm the insurance, tax and legal figures with a broker, CPA and attorney.**
+
+### 1. Processing is not the problem (measured)
+The app's own cost log (`UsageRecord`, list-price estimates), mid-October to Dec. 14: **215 recordings, 30.2 hours of audio, $18.88 in total**: transcription $5.14, best moments $5.87, post drafts $7.87 (Opus 5.5). That's about **9 cents a recording** and **62 cents an audio hour**. The busiest month (November) cost **$11.14** for about three active people. Michael's 27 uploads in early December cost $1.07. So a newsroom costs a few dollars a month to process. The model below allows a generous **$10 per newsroom per month**.
+
+### 2. What it costs to be a business (estimates)
+| Item | Cost | Source / note |
+|---|---|---|
+| Vercel Pro | $20/mo | Vercel pricing (one developer seat) |
+| Supabase Pro (database with backups) | $25/mo | Supabase pricing (free tier now) |
+| Domain and an LLC email address | about $8/mo | estimate |
+| **Insurance: tech E&O plus cyber, bundled** | **about $1,500–4,000/yr; model uses $2,500** | broker averages (Insureon, Vouch, MoneyGeek); the biggest single cost. Media liability not priced |
+| Registered agent | about $100/yr | estimate, unverified |
+| CPA and the LLC's tax return | about $500–1,500/yr; model uses $1,000 | estimate, unverified |
+| **Ongoing total** | **about $353/mo, or $4,240/yr** | |
+| One time: terms and privacy policy (about $1,130), SaaS customer agreement (about $1,170), Missouri LLC filing ($50) | **about $2,350** | ContractsCounsel marketplace averages; Missouri figure from the "Entity decision" notes |
+| Card payments (Stripe) | 2.9% + 30¢, plus 0.7% for subscriptions | Stripe pricing; invoicing by bank transfer could avoid most of it |
+| Google Drive storage | $0 to us | each newsroom connects its own Drive (the planned design) |
+
+**Sales tax.** Missouri does not tax SaaS (rule 12 CSR 10-109.050; Letter Ruling 8250). **Chicago charges 15% on cloud software** (its lease transaction tax, up from 11% on Jan. 1, 2026). That matters for any customer inside the city, though suburban papers may fall outside it. Other states vary. Ask the CPA.
+
+### 3. Break-even
+| Price per newsroom | What's left after fees and processing | Newsrooms to cover the running costs | ...and repay the one-time costs in year 1 |
+|---|---|---|---|
+| $39 | $27.30 | 13 | 21 |
+| $59 | $46.58 | 8 | 12 |
+| $79 | $65.86 | **6** | **9** |
+
+**But Nick's time changes the answer.** Put a value on his hours. The model uses **$75 an hour as a placeholder; Nick should set the real figure**. Assume half an hour of support per newsroom per month and 4 hours a month of upkeep.
+| Price | Left per newsroom after time | Newsrooms needed to pay costs and upkeep |
+|---|---|---|
+| $39 | –$10.20 | **never**: each customer loses money |
+| $59 | $9.08 | 72 |
+| $79 | $28.36 | 24 |
+| $99 | $47.64 | 14 |
+
+**Some revenue pictures** (cash, before valuing Nick's time): 10 newsrooms at $59 is $7,080 a year in revenue and about $1,350 in profit. 25 at $79 is $23,700 and about $15,500. 40 at $79 is $37,920 and about $27,400.
+
+### What this says
+1. **The money works on paper. The time is the real question.** Processing and hosting are cheap, so even 6–9 newsrooms cover the bills. At $39 every customer costs Nick time he isn't paid for. **Price in the $79–99 range per newsroom**, or keep support close to zero, or both.
+2. **Support time is the number that decides it, and it's unmeasured.** Michael and Cody have needed help a few times since October. Count the hours spent on testers from now on, and use that in place of the half-hour guess.
+3. **Insurance is about 60% of the running cost.** Get one real quote (bundled tech E&O plus cyber) before the first paying customer. It could move break-even by several newsrooms either way.
+4. **"Profitable" for a buyer like BLOX is reachable at a few dozen newsrooms**, a $20,000–40,000-a-year business. It's a credible proof point, not a big one. That matches "Market position" and "Exit thinking".
+5. **Cheap savings if needed:** invoice by bank transfer to skip card fees; switch post drafts from Opus to Sonnet (posts are the largest processing cost); and cap support with a stated response time and the guide and FAQ.
+
+**Sources:** the app's cost log (read Dec. 14); [Vercel pricing](https://vercel.com/pricing), [Supabase pricing](https://supabase.com/pricing), [Insureon on SaaS insurance cost](https://www.insureon.com/technology-business-insurance/saas-companies/cost), [Vouch on startup insurance costs](https://www.vouch.us/blog/startup-insurance-costs), [MoneyGeek on tech E&O](https://www.moneygeek.com/insurance/business/tech-it/errors-and-omissions/), [ContractsCounsel: terms and privacy cost](https://www.contractscounsel.com/b/terms-of-service-and-privacy-policy-cost), [ContractsCounsel: SaaS agreement cost](https://www.contractscounsel.com/b/saas-agreement-cost), [Stripe pricing](https://stripe.com/us/pricing), [Stripe Billing changes](https://support.stripe.com/questions/july-2024-changes-to-stripe-billing), [Missouri rule 12 CSR 10-109.050](https://www.law.cornell.edu/regulations/missouri/12-CSR-10-109-050), [Missouri Letter Ruling 8250](https://dor.mo.gov/rulings/show/8250), [Anrok on Chicago's 15% cloud tax](https://www.anrok.com/tax-news/chicago-cloud-tax-jumps-to-15-in-2026), [EY on Chicago's FY26 budget](https://taxnews.ey.com/news/2026-0384-chicago-fy26-budget-bill-increases-various-taxes-creates-new-social-media-amusement-tax).
+
+## Freelancers and school pilots in the math (2026-12-14)
+
+Added at Nick's request after step 3. **Cody and Michael both said $10–17 a month seems reasonable for freelancers.** Nick sees freelancers as a decent market, especially to start. He can also reach: one school district he covers (three high school journalism programs), two private high schools, and the communications and journalism departments at two small state universities. Same assumptions as "Do the numbers work?" (about $353 a month in running costs; $75 an hour as a placeholder for Nick's time). Estimates, not advice.
+
+### Freelancers
+Processing is about $4 a month per freelancer (measured usage, rounded up). Card fees take 5–7% of a small monthly charge.
+
+| Price | Left per freelancer after fees and processing | Freelancers to cover running costs alone | After Nick's time, if they sign up and pay themselves (5 min of support a month) | After Nick's time, if onboarded by hand (20 min a month) |
+|---|---|---|---|---|
+| $10 | $5.34 | 67 | –$0.91 | –$19.66 |
+| $12 | $7.27 | 49 | $1.02 | –$17.73 |
+| $15 | $10.16 | 35 | $3.91 | –$14.84 |
+| $17 | $12.09 | 30 | $5.84 | –$12.91 |
+
+**What it says:** freelancers pay only if they **serve themselves**: sign up, pay by card, read the guide, rarely email. Onboarded by hand, every freelancer costs Nick time. That's a real tension with the October decision to hand-onboard a few customers and skip open signup (see "Exit thinking"). **Nick's call.** Middle paths:
+- Charge **annually**: $120 a year has a 3.9% fee against 6.6% for twelve $10 charges, and it halves the "forgot to cancel" churn.
+- Start the first 5–10 freelancers by hand with a **simple payment link** (no billing system built), and build self-signup only if more come.
+- Treat freelancers as **word of mouth into newsrooms**, not as the main revenue.
+
+**The best test is cheap.** Saying $10–17 is reasonable isn't the same as paying it; friendly testers who use it free always say yes. **Ask Cody and Michael to start paying in January** (a founding price, say $10 a month or $100 a year). If both pay, that's the first real revenue evidence. If they hesitate, that's the most useful thing learned all year.
+
+### School pilots
+**Price anchor:** SNO Sites, the hosting service most student newspapers use, costs **$250 a year for K-12 programs and $400 a year for colleges** (plus add-ons). Otter gives students and teachers 20% off. A school program costs about **$36 a year to process** (25 students × 16 recordings × 9 cents). Teacher onboarding and support is likely **about 6 hours a year, or $450 at the placeholder rate**, more than any realistic school price. **Schools won't make money on their own.** Their value: students become the next freelancers and reporters, advisers talk to each other (JEA, state scholastic press associations), and "used in journalism classrooms" is a strong reference for newsrooms and a buyer.
+
+**A pilot offer to put to Nick (not decided):**
+- **Free for one semester (spring 2027, January to May).** One program per school, up to about 25 students, with a sensible cap on recording hours.
+- **In return:** a short check-in with the adviser at midterm and at the end; permission to use anonymous usage numbers; a testimonial if it works; and a yes or no on a paid year at the end.
+- **After the pilot:** about **$250 a year per high school program** and **$400–600 a year per college department**, in line with SNO Sites. Pilot schools get the first paid year at half price.
+
+**What has to be true first** (these are bigger than the price):
+1. **High schools mean minors.** Missouri districts that are MOREnet members use a standard **student data privacy agreement (MO-NDPA)** through the Missouri Student Privacy Alliance. A 2026 bill (HB 3281, "PROTECT Students Act"; passage not confirmed) would require one statewide agreement and **ban training on student data**. That makes the AssemblyAI opt-out a must, not a nice-to-have. Expect the district's own AI-use policy, and possibly parent consent, too.
+2. **Real per-student accounts.** The shared passphrase and "Who are you?" name picker is soft separation. It isn't acceptable for students' recordings, especially minors'. This is the same "Real accounts" gate as for newsrooms.
+3. **Public universities fall under the ADA Title II web accessibility rule (WCAG 2.1 AA).** The Justice Department pushed the deadlines back a year in April 2026; for larger public entities it's now **April 26, 2027**. Vendor software is covered, so a university may ask whether the app meets WCAG 2.1 AA. It hasn't been checked. Expect a security questionnaire too.
+4. **Nick covers this district as a reporter.** Selling to, or even running a free pilot with, schools on his beat is a **conflict of interest, real or perceived** (the SPJ code: avoid conflicts, disclose the ones you can't). **Editorial call for Nick.** Options: start with the universities and any school he doesn't cover; or run a strictly free pilot there with a disclosure note on Link 2's coverage; or leave his own district until someone else covers it.
+
+### Putting it together (cash per year, before Nick's time)
+| Mix | Revenue | Cash profit |
+|---|---|---|
+| 30 freelancers at $15, nothing else | $5,400 | –$581 |
+| 3 newsrooms at $79 + 20 freelancers at $15 + 2 high schools + 1 university | $7,444 | $1,422 |
+| 5 newsrooms + 30 freelancers + 3 high schools + 2 universities | $11,890 | $4,873 |
+| 10 newsrooms + 50 freelancers + 3 high schools + 2 universities | $20,230 | $11,263 |
+
+**Reading it:** **newsrooms carry the profit; freelancers and schools carry the growth and the proof.** A start that is mostly freelancers works only if they serve themselves. A sensible order:
+1. **January:** ask Cody and Michael to pay (the real test).
+2. **Spring 2027:** a free pilot with one university department (no beat conflict, adult students, lighter paperwork; check accessibility first).
+3. **Alongside:** the two friends at the small digital paper as the first paying newsroom.
+4. **Later:** high schools, after real accounts and a signed MO-NDPA, with the conflict question settled.
+
+**Sources:** [SNO Sites pricing](https://snosites.com/pricing/), [Otter student and teacher discount](https://otter.ai/blog/back-to-school-half-the-price-otter-ai-offers-students-50-off-to-turn-lectures-into-study-guides-quizzes-and-exam-prep), [Missouri Student Privacy Alliance (SDPC)](https://sdpc.a4l.org/about_alliance.php?state=MO), [Missouri HB 3281 summary](https://documents.house.mo.gov/billtracking/bills261/sumpdf/HB3281I.pdf), [Federal Register: ADA Title II deadline extension, Apr. 20, 2026](https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm), [ADA.gov on the web rule](https://www.ada.gov/resources/2024-03-08-web-rule/), [Stripe pricing](https://stripe.com/us/pricing).
+
+## Decisions after the due diligence (Nick, 2026-12-14)
+
+- **Start mixed:** newsrooms, freelancers and school pilots together, per the order in "Freelancers and school pilots in the math".
+- **Freelancers get an annual option.** Nick has taken annual discounts on his own tech subscriptions and thinks it's a fair offer. Card fees on one charge a year are 3.8–3.9% against 6–7% on monthly charges. Examples (after fees and about $48 a year in processing): $100/yr leaves $48; $120/yr leaves $67; $144/yr leaves $91; $180/yr leaves $125. Exact prices not set.
+- **Onboarding: leaning toward two paths (not final).** Nick is on the fence, but his reasoning points to a split:
+  - **Groups (newsrooms, schools, universities): by hand.** These sales come through Nick's relationships anyway, so a personal setup is part of what they're buying. Invoice by bank transfer where possible.
+  - **Individuals (freelancers): self-serve.** Hand onboarding would hold back individual sales and costs more of Nick's time than a $10–17 customer pays for (see the freelancer table).
+  - Until self-serve exists, the first few freelancers (Cody and Michael first) can start by hand with a payment link.
+
+### What self-serve for individuals needs (rough outline, nothing built)
+No billing code exists in the app today. In order:
+1. **Real accounts:** sign-in per person, each person's data strictly separate. Already the first "Before a paying customer" item, needed by every path, so not extra work for self-serve.
+2. **Each user connects their own Google Drive,** with Google's basic app verification (the `drive.file` permission is non-sensitive; see STORAGE_DESIGN.md).
+3. **Payment through Stripe's hosted pages** (Checkout to subscribe, the Customer Portal to change a card, switch to annual or cancel), so the app builds no billing screens of its own. The app only needs to know "is this account paid up?"
+4. **Terms and privacy accepted at signup**, which needs the lawyer-drafted documents from "Do the numbers work?".
+5. **A monthly allowance per plan** (recording hours), using the per-tier limit constant built for this, with a clear message when it's reached.
+6. **A guide, FAQ and an email address** so freelancers rarely need Nick. The docs exist (`docs/`) but need the [support email] filled in and a check against the live app (Workbench `mt-userguide-check`).
+
+Groups use the same accounts, plus an organization that several people belong to; billing for them stays manual.
+
+### Group accounts: how newsrooms and schools work (agreed with Nick, 2026-12-14)
+- **One organization, one bill; every person has their own login,** covered by the fee. No shared logins (attribution, separate speaker names and posts, and student privacy all need it).
+- **Limit by people, not recordings.** Recordings cost almost nothing; people drive support time. Each plan includes a pooled monthly allowance of recording hours.
+- **One or two admins per organization** (editor, journalism adviser). They invite by email, remove people who leave, and see every project in the organization. Reporters see their own projects plus anything shared with them. This is the current team spaces model made secure.
+- **One login can belong to several places:** a freelancer keeps their own projects and also works inside a newsroom.
+- **Never lock anyone out in the field.** Going over the people or hours limit still uploads. The admin gets a note, and the difference is settled at renewal or by moving up a plan (the never-lose-a-recording rule).
+- **When someone leaves:** staff work belongs to the newsroom and stays with it. A freelancer's work is theirs. Students can export their own work; the school's copy is cleared after the term.
+- **Drive:** an organization uses one Drive the admin connects (ideally the newsroom's shared drive), so the organization keeps its recordings. For schools, expect district IT to need to approve the app for Google Workspace for Education accounts. That's one more step in a pilot.
+
+**Example plan shapes (to test with prospects, not prices):**
+| Plan | Price | Covers | Over the limit |
+|---|---|---|---|
+| Newsroom | about $79/mo | up to 5 people, pooled hours | about $10–15 a month per extra person |
+| High school program | about $250/yr | 1–2 advisers plus up to about 30 students, reset each semester from the roster | another class is another program |
+| University department | about $400–600/yr | faculty plus students in the named courses | priced by course |
+| Freelancer | $10–17/mo or an annual price | one person, own hours | upgrade |
+
+## Year-1 profit by customer mix (2026-12-14)
+
+Nick asked what split of freelancers / newsrooms / high schools / universities it takes to make a profit in year 1. **The mix alone doesn't decide it; the mix and the total number of customers do.** Assumptions:
+- **Prices:** freelancer $144 a year, self-serve; newsroom $79 a month; high school $250 a year; university $500 a year.
+- **Costs:** the year-1 fixed costs from "Do the numbers work?": $4,239 running plus $2,350 one-time.
+- **Nick's time:** valued at the $75-an-hour placeholder. Newsroom: 30 min a month plus 2 hours of setup. Freelancer: 5 min a month. High school: 6 hours a year. University: 8 hours a year. Plus 4 hours a month of his own upkeep.
+
+**Per customer, per full year:**
+| Type | Cash left after fees and processing | Nick's time | Left after time |
+|---|---|---|---|
+| Freelancer | $91 | $75 | $16 |
+| Newsroom | $790 | $600 | $190 |
+| High school | $205 | $450 | –$245 |
+| University | $422 | $600 | –$178 |
+
+**Total customers needed to break even in year 1** (shares by number of customers: freelancer / newsroom / high school / university):
+| Mix | A: cash, everyone signed up all year | **B: cash, sign-ups spread through the year, schools in their free pilot (most realistic)** | C: counting Nick's time, all year | D: counting time, spread, schools free |
+|---|---|---|---|---|
+| Freelancer-heavy 70/20/5/5 | 27 | 60 | 368 | never |
+| Balanced 50/35/10/5 | 19 | **41** (about 20 freelancers, 14 newsrooms, 4 high schools, 2 universities) | 250 | never |
+| Newsroom-heavy 30/60/5/5 | 13 | **27** (about 8 freelancers, 16 newsrooms, 1 high school, 1 university) | 105 | 308 |
+| Freelancers only | 73 | 146 | 657 | 1,314 |
+
+**What it says:**
+1. **The real year-1 target is about 14–16 paying newsrooms by year's end, whatever the mix.** In the balanced mix, newsrooms are 35% of customers but **73% of revenue**. Freelancers and schools change the total count far more than the profit.
+2. **A cash profit in year 1 is reachable** (column B). **A profit that also pays Nick's time is not a year-1 goal**: only the newsroom-heavy mix gets there, and only with about 300 customers. That's normal for a first year. Make paying for Nick's time the year-2 test, and track his real support hours so the $75 and the minutes per customer get replaced with facts.
+3. **Schools lose money on time at these prices.** That's fine as a deliberate investment (pipeline, references, proof for a buyer), but cap it: one or two pilots, not five.
+4. **Freelancers only can't work** at $144 a year: 146 by cash and 1,300+ counting time. They belong in the mix for growth and word of mouth.
+
 ## Product focus — what we are and aren't building (Nick, 2026-10-14; draft wording, edit freely)
 
 **The mission:** not a Swiss Army knife. A tool that does a few things right for one specific user — the working reporter — and works well *with* the other tools they already use. Nick's own first reaction to a feature idea was "yeah, let's add more fun tech toys!"; the reset came from asking what the tool is for. It also sharpens the pitch: *bring us whatever you recorded, with whatever you recorded it on, and we turn it into a transcript, ranked quotes and ready-to-use posts — safely.*
