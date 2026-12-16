@@ -15,7 +15,7 @@ export const TEAM_MEMBER_COOKIE = "team_member";
 export const ADMIN_NAME = "Nick";
 
 /** Everyone on the team always gets a space and a spot on the "Who are you?" list, even before their first project. */
-export const TEAM_ROSTER = ["Nick", "Cody", "Fred", "Michael"] as const;
+export const TEAM_ROSTER = ["Nick", "Cody", "Fred", "Michael", "Babir"] as const;
 
 const MAX_NAME_LENGTH = 40;
 
