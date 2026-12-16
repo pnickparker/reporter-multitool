@@ -32,6 +32,7 @@ import { ProcessingProgress } from "@/components/processing-progress";
 import { RerunTranscript } from "@/components/rerun-transcript";
 import { TranscribeNowButton } from "@/components/transcribe-now-button";
 import { RemoveUnfinishedUpload } from "@/components/remove-unfinished-upload";
+import { DeleteFileButton } from "@/components/delete-file-button";
 import { LocalTime } from "@/components/local-time";
 
 const STATUS_DOT: Record<string, DotState> = {
@@ -211,6 +212,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     </>
                   )}
                 </p>
+                {asset.status !== "UPLOADING" && !processing && canDeleteProject(member, project.createdBy) && (
+                  <DeleteFileButton
+                    assetId={asset.id}
+                    fileLabel={`this ${isPhoto ? "photo" : (TYPE_LABEL[asset.type] ?? "file").toLowerCase()}`}
+                    isLastFile={project.assets.length === 1}
+                  />
+                )}
                 {isPhoto && <PhotoPreview assetId={asset.id} />}
               {playable && (asset.type === "AUDIO" || asset.type === "VIDEO") && (
                   <MediaPlayer assetId={asset.id} kind={asset.type} />
