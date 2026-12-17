@@ -1,6 +1,6 @@
 # Mobile News Bureau — frequently asked questions
 
-*Draft 2026-10-14. Answers reflect how the app works today and what the vendors say publicly as of this date; vendor policies change, so re-check before relying on them. `[support email]` is a placeholder.*
+*Draft 2026-10-14; app answers last checked 2026-12-17. Vendor answers reflect what the vendors said publicly as of October 2026; vendor policies change, so re-check before relying on them.*
 
 ## The basics
 
@@ -40,8 +40,11 @@ That protects against *wrong words*. It can't judge **context or fairness**, or 
 **How are quotes chosen and scored?**
 The AI picks lines it judges quotable and scores them. It's a suggestion. A quiet interview may have few strong quotes; that's the interview, not a bug.
 
+**Can I see what was said around a quote?**
+Yes. Tap **Show more** under it for the sentence before and after, from the same speaker. **Show less** puts it back.
+
 **The speaker labels are wrong. What do I do?**
-Open the **Transcript** box under your recording, then tap **Re-run…** and choose how many people were talking, or tap a speaker's name to rename them. Both are meant to be quick.
+Open the **Transcript** box under your recording. Under **Who's talking?**, tap a speaker's name to rename them, or tap **Re-run…** and choose how many people were talking (**1 person** works for a speech). Re-running clears names you gave, so rename after.
 
 **Can I edit the transcript?**
 Not yet. You can rename speakers and re-run. (Tell us if editing matters to you.)
@@ -54,6 +57,9 @@ You and your news organization. We don't claim ownership of your recordings, tra
 **Where is my recording stored?**
 In Google Drive, in a folder the app uses. The transcript, quotes and posts are stored in the app's database.
 
+**Can other people on my team see my projects?**
+No. Each person sees only the projects they started. The exception is **Unassigned**, which holds projects from before everyone had their own space; everyone can see those until someone taps **Move to my projects**. The app's operator can open any project to help when something goes wrong.
+
 **Who else sees my recordings?**
 To make a transcript the audio goes to a transcription service (AssemblyAI); to find quotes and write drafts, the transcript text goes to an AI service (Anthropic). The app's operator can technically access stored data to run and fix the service.
 
@@ -64,7 +70,7 @@ To make a transcript the audio goes to a transcription service (AssemblyAI); to 
 These are vendor statements as of October 2026 and can change. We'll update this answer when they do.
 
 **Can I delete things?**
-Yes — a recording or a whole project, from its page. That removes the recording, transcript, quotes and posts from the app.
+Yes, if you started the project. **Delete this file** removes one recording's transcript, quotes and posts from the app; deleting the project removes the whole project. In both cases the original recording stays in the Google Drive folder, so delete it there too if you want it gone. A file that's still being processed can't be deleted until it finishes.
 
 **Can I take my work with me?**
 Yes. **Share** sends you the original files; **Export text** gives you a plain text file (.txt) with the transcript, quotes and posts, and **Captions (.srt)** gives video editors a timed caption file. Your originals sit in the Drive folder the app created.
@@ -98,7 +104,7 @@ By design it goes to the app. Use **Save to phone** if you want a copy in Photos
 The file is above the automatic limit. It's safe. Tap **Transcribe now** to try anyway.
 
 **Processing failed.**
-Your recording is safe. Tap **Transcribe now** or **Re-run**. If it fails again, email **[support email]** with the exact words on the screen.
+Your recording is safe. Tap **Transcribe now** or **Re-run**. If it fails again, email **support@fredrickreed.com** with the exact words on the screen.
 
 **Share video didn't work.**
 Very large videos can't be sent with Share. Use **Open in Drive**.
@@ -113,4 +119,4 @@ During the test it's free. Pricing hasn't been set. We'll tell testers before an
 
 ## Getting help
 
-Email **[support email]**. Tell us what you were doing, the exact words on the screen (or a screenshot), and roughly when. We read everything.
+Email **support@fredrickreed.com**. Tell us what you were doing, the exact words on the screen (or a screenshot), and roughly when. We read everything.

@@ -16,7 +16,7 @@ export default async function WhoPage({
         Who are you<span className="text-mint">?</span>
       </h1>
       <p className="mt-2 text-sm text-muted">
-        Your projects show first, and only you can delete them. Everyone can still open everyone&apos;s projects.
+        Only you see the projects you start, and only you can delete them. Nick can open them to help if something goes wrong.
       </p>
 
       <div className="mt-6 flex flex-col gap-2">

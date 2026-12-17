@@ -1,6 +1,6 @@
 # Explainer video scripts
 
-*Draft 2026-10-14. Two short videos, each recorded on a phone screen with a voice-over. Plain language, no jargon. Update the on-screen steps if the app changes. Replace `[support email]` and the web address before recording.*
+*Draft 2026-10-14. Two short videos, each recorded on a phone screen with a voice-over. Plain language, no jargon. Update the on-screen steps if the app changes. Replace the web address before recording.*
 
 Support plan: email + written docs (`docs/user-guide.md`, `docs/faq.md`) + these two videos. Keep each under three minutes; people watch the first minute.
 
@@ -22,7 +22,7 @@ Support plan: email + written docs (`docs/user-guide.md`, `docs/faq.md`) + these
 | 1:50 | Tap "Speaker A", type a name. | "Tap a speaker to give them a real name. It shows in the transcript and in anything you export." |
 | 2:05 | Best quotes list; tap a time chip; quote plays and stops. | "Here are the best quotes. Tap the time and it plays just that quote. Always listen before you use it." |
 | 2:20 | Export text. | "Export text gives you the transcript, quotes and posts to paste where you need them." |
-| 2:30 | Home screen. | "That's it. Questions? Email [support email]." |
+| 2:30 | Home screen. | "That's it. Questions? Email support@fredrickreed.com." |
 
 **Don't forget to say:** it's a suggestion engine — the reporter is the editor.
 
@@ -41,7 +41,7 @@ Support plan: email + written docs (`docs/user-guide.md`, `docs/faq.md`) + these
 | 1:10 | Text on screen: **Words said ≠ fair in context**. | "The check tells you the words were said. It can't tell you whether a quote is fair in context — and it can't catch a mistake in the transcript itself. That's your job." |
 | 1:30 | Play a quote against the transcript line. | "Names and numbers are where transcripts slip. Listen before you publish." |
 | 1:45 | Speaker labels wrong → **Re-run…**. | "If speaker labels look wrong, re-run and tell it how many people were talking." |
-| 1:55 | Home screen. | "Questions? [support email]." |
+| 1:55 | Home screen. | "Questions? support@fredrickreed.com." |
 
 ---
 
